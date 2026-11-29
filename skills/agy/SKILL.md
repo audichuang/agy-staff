@@ -132,7 +132,9 @@ rest: a conflict can overturn a decision you put in the brief. Then read the res
 - Close the terminal when you have the result (`orca terminal close --terminal <handle>`).
 - 429, quota, usage limit or a login prompt on screen means this writer failed: hand the task to a
   Claude subagent of matching strength and say so in your report. Do not switch accounts, retry
-  on another account, or wait for the quota to reset.
+  on another account, or wait for the quota to reset. Quota exhaustion shows as `⚠ Individual quota
+  reached ... Resets in <time>` with no 429 or "usage limit" in it: a watcher loop must match
+  `quota` too, or it keeps reporting agy's last action while agy sits dead (lost 40 min once).
 
 ## Rules
 
