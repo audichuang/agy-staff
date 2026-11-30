@@ -135,6 +135,8 @@ rest: a conflict can overturn a decision you put in the brief. Then read the res
   on another account, or wait for the quota to reset. Quota exhaustion shows as `⚠ Individual quota
   reached ... Resets in <time>` with no 429 or "usage limit" in it: a watcher loop must match
   `quota` too, or it keeps reporting agy's last action while agy sits dead (lost 40 min once).
+  Match that line, not `429` or `sign in` anywhere on the screen: the screen also echoes the brief
+  and the account banner, and such a loose match once declared a healthy run failed.
   When the user says they switched the account themselves, send the quota probe (ask type, "reply
   with OK") before handing real work back: once the switch had not reached Orca's agy and the next
   task hit the same quota message.
