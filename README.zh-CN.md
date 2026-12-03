@@ -8,11 +8,11 @@
 
 把 Google 的 Antigravity CLI（`agy`）雇来当 **Claude Code** 和 **OpenAI Codex** 的「员工」。这个 fork 自 [keli-wen/agy-staff](https://github.com/keli-wen/agy-staff)，只提供一个自包含的技能 `skills/agy/`。
 
-从 0.8.0 起，技能不再以无头方式运行 agy。它教主 agent 选任务类型与 Gemini 模型、写 brief，然后在 [Orca](https://github.com/stablyai/orca) 终端里以交互方式启动 agy（`orca agent launch --agent antigravity`），只用 agy 当前登录的那一个账号。0.7 的 companion（`agy -p`、后台任务、账号轮替）已移除：Antigravity 个人方案条款把「把 agy 包进无头自动化」和「自动轮替账号」列为可停权的理由。媒体工作（TTS、逐字稿、音乐、视频、PDF／视频分析）交给 Google 的 [gemini-api CLI](https://github.com/google-gemini/gemini-api-cli)，使用付费 API key。
+技能教主 agent 选任务类型与 Gemini 模型、写 brief；设定了 `AGY_BIN`（指向会自己选账号的账号 runner）时以无头方式运行 agy，否则或用户想看过程时，在 [Orca](https://github.com/stablyai/orca) 终端里以交互方式启动（`orca agent launch --agent antigravity`）。agent 不自己选或换账号。媒体工作（TTS、逐字稿、音乐、视频、PDF／视频分析）交给 Google 的 [gemini-api CLI](https://github.com/google-gemini/gemini-api-cli)，使用付费 API key。
 
 ## 安装
 
-需求：Orca 能启动 Antigravity（`orca agent installed` 列出 `antigravity`）、agy 已登录过一次；要做媒体工作再装 `gemini-api` 并准备 API key。
+需求：agy 已登录过一次，并且设定 `AGY_BIN` 指向账号 runner（无头），或 Orca 能启动 Antigravity（`orca agent installed` 列出 `antigravity`）；要做媒体工作再装 `gemini-api` 并准备 API key。
 
 ```bash
 aghub-cli -g -a claude,codex source sync audichuang/agy-staff --skill agy --install-missing --yes

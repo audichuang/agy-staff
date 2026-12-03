@@ -8,11 +8,11 @@
 
 Hire Google's Antigravity CLI (`agy`) as a staffer for **Claude Code** and **OpenAI Codex**. Forked from [keli-wen/agy-staff](https://github.com/keli-wen/agy-staff); this fork ships one self-contained skill, `skills/agy/`.
 
-Since 0.8.0 the skill no longer runs agy headless. It teaches the host agent which task type and Gemini model to pick, how to write the brief, and then starts agy as an interactive session in an [Orca](https://github.com/stablyai/orca) terminal (`orca agent launch --agent antigravity`) on the single account agy is logged into. The 0.7 companion (`agy -p`, background jobs, account rotation) is gone: Antigravity's consumer terms name wrapping agy in headless automation and automated account rotation as grounds for suspension. Media work (TTS, transcripts, music, video, PDF/video analysis) is routed to Google's [gemini-api CLI](https://github.com/google-gemini/gemini-api-cli), which uses a paid API key.
+The skill teaches the host agent which task type and Gemini model to pick and how to write the brief, then runs agy headless through `$AGY_BIN` when that variable points at an account runner (one that picks the account itself), or as an interactive session in an [Orca](https://github.com/stablyai/orca) terminal (`orca agent launch --agent antigravity`) otherwise or when the user wants to watch. The agent never picks or switches accounts itself. Media work (TTS, transcripts, music, video, PDF/video analysis) is routed to Google's [gemini-api CLI](https://github.com/google-gemini/gemini-api-cli), which uses a paid API key.
 
 ## Install
 
-Requirements: Orca with the Antigravity agent available (`orca agent installed` lists `antigravity`), agy logged in once, and optionally `gemini-api` with an API key for media.
+Requirements: agy logged in once, plus either `AGY_BIN` pointing at an account runner (headless) or Orca with the Antigravity agent available (`orca agent installed` lists `antigravity`), and optionally `gemini-api` with an API key for media.
 
 ```bash
 aghub-cli -g -a claude,codex source sync audichuang/agy-staff --skill agy --install-missing --yes

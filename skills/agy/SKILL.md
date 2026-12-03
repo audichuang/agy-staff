@@ -11,7 +11,8 @@ generation and file understanding go to `gemini-api` instead (last section).
 Start agy headless through `$AGY_BIN` when that variable is set (next to Launch below); otherwise,
 or when the user wants to watch or talk to agy, through `orca agent launch` / `orca worktree create
 --agent antigravity` on the account agy is logged into. `AGY_BIN` is the user's account runner: it
-picks the account and stays on one until its Gemini 5h quota runs out. Never run bare `agy -p`,
+picks the account and stays on one while its Gemini 5h is healthy (above the runner's floor, no
+live 429). Never run bare `agy -p`,
 `agy-as` or `orca account select`, and never choose or switch accounts yourself. It runs on any machine where Orca is running, Linux included. On Linux outside an
 Orca terminal (no `ORCA_*` environment variables), a bare `orca` can resolve to GNOME's screen
 reader `/usr/bin/orca`, which segfaults: use `orca-ide` for every `orca` command below (the Macs have
