@@ -13,8 +13,9 @@ machine and overwrites it on update, so edit only here and keep anything that is
 - After changing an Orca launch or collect command, run one Hydrogen/low task on a Mac following
   SKILL.md literally. Dry-run evals passed while `--screen`, `--wait-submit`, `selector_not_found`
   and a missing `Status:` line in the result file were all wrong.
-- No code ships since 0.8.0: the skill is text, and agy starts only through Orca (agy-accounts
-  `decisions.md`, 2026-11-26/27). Don't bring back a headless runner or account switching.
+- No code ships since 0.8.0: the skill is text. Headless runs go through the user's private runner
+  named by `AGY_BIN` (agy-accounts, 2026-12-03), which alone picks accounts; the skill never selects
+  or switches one, and never runs bare `agy -p`.
 - After changing model defaults or the "Pick a model" guidance, have a fresh agent read only
   `skills/agy/SKILL.md` and pick task type and model for about ten everyday requests (survey, PR review,
   typo, multi-hour migration, "strongest model", low quota). Nothing automated catches a wrong pick:

@@ -1,17 +1,18 @@
 ---
 name: agy
-description: Delegate work to Google's Antigravity CLI (agy, fast Gemini) through Orca - research, second-opinion review of code or plans, scoped implementation, general tasks, or a quick one-shot question - and follow the Orca terminal to the result; also routes media work to the gemini-api CLI (voiceover/TTS, transcripts and captions, music, video, analysing a long PDF, recording or YouTube video). Use when the user says "agy", "ask/have agy ...", "請 agy", "second opinion", "產生語音/旁白/逐字稿/字幕", or when an independent model or cheap parallel worker would help. Image generation goes through the imagine skill unless the user names agy or Gemini.
+description: Delegate work to Google's Antigravity CLI (agy, fast Gemini) headless or through Orca - research, second-opinion review of code or plans, scoped implementation, general tasks, or a quick one-shot question - and collect the result; also routes media work to the gemini-api CLI (voiceover/TTS, transcripts and captions, music, video, analysing a long PDF, recording or YouTube video). Use when the user says "agy", "ask/have agy ...", "請 agy", "second opinion", "產生語音/旁白/逐字稿/字幕", or when an independent model or cheap parallel worker would help. Image generation goes through the imagine skill unless the user names agy or Gemini.
 ---
 
 # agy
 
-Hand a task to agy in an Orca terminal, collect the result, then judge it yourself. Media
+Hand a task to agy (headless, or in an Orca terminal), collect the result, then judge it yourself. Media
 generation and file understanding go to `gemini-api` instead (last section).
 
-agy is started **only** through `orca agent launch` / `orca worktree create --agent antigravity`,
-on the account agy is already logged into. Never run `agy -p`, `agy-pick`, `agy-as`, `AGY_BIN`, or
-`orca account select`: Antigravity's consumer terms name wrapping agy in headless automation and
-automated account rotation as grounds for suspension (agy-accounts `decisions.md`, 2026-11-26). It runs on any machine where Orca is running, Linux included. On Linux outside an
+Start agy headless through `$AGY_BIN` when that variable is set (next to Launch below); otherwise,
+or when the user wants to watch or talk to agy, through `orca agent launch` / `orca worktree create
+--agent antigravity` on the account agy is logged into. `AGY_BIN` is the user's account runner: it
+picks the account and stays on one until its Gemini 5h quota runs out. Never run bare `agy -p`,
+`agy-as` or `orca account select`, and never choose or switch accounts yourself. It runs on any machine where Orca is running, Linux included. On Linux outside an
 Orca terminal (no `ORCA_*` environment variables), a bare `orca` can resolve to GNOME's screen
 reader `/usr/bin/orca`, which segfaults: use `orca-ide` for every `orca` command below (the Macs have
 only `orca`). Launching there from another machine, wrap each call in `ssh <host> 'bash -lc "orca-ide …"'` and run `terminal wait` /
@@ -85,7 +86,24 @@ Claude - start a Claude subagent instead.
 - Save the brief to a file (outside the repo, e.g. `mktemp -d`) and pass it with
   `--prompt "$(cat <brief>)"`; Orca sends multi-line text, CJK and quotes intact.
 
-## Launch
+## Launch headless
+
+With `AGY_BIN` set, run from the workspace as a background command and wait for it to exit:
+
+```bash
+cd <workspace> && "$AGY_BIN" -p "$(cat <brief>)" --dangerously-skip-permissions \
+  --model gemini-4-neon --effort high --output-format json > <dir>/agy.json
+```
+
+- Keep `--dangerously-skip-permissions`: without it headless agy auto-denies every write and shell
+  tool, and the run still reports `"status":"SUCCESS"` with `denied_actions` and nothing done.
+- The JSON holds `response`, `status` and `conversation_id`; the runner adds one
+  `agy-pick: using account …` line on stderr. Then read the result file the brief named.
+- Follow-up in the same conversation: the same command with `--conversation <conversation_id>`
+  instead of a new brief; the runner sends it back to the account that holds it.
+- Parallel editing runs each need their own worktree, as in Orca.
+
+## Launch in Orca
 
 The worktree must be one Orca knows. A new checkout plus agent in one step:
 
@@ -130,6 +148,9 @@ rest: a conflict can overturn a decision you put in the brief. Then read the res
 - Follow-up in the same conversation: `orca terminal send --terminal <handle> --text "<msg>" --enter`. Once the terminal
   is closed, open a new one with a brief that says what is already done.
 - Close the terminal when you have the result (`orca terminal close --terminal <handle>`).
+- Headless: a non-zero exit, `out of Gemini and Claude quota` on stderr, or `Individual quota
+  reached` in the output on a new run: rerun it once as a new run (the runner has recorded the
+  quota hit and moves to another account); if that fails too, hand off as below.
 - 429, quota, usage limit or a login prompt on screen means this writer failed: hand the task to a
   Claude subagent of matching strength and say so in your report. Do not switch accounts, retry
   on another account, or wait for the quota to reset. Quota exhaustion shows as `⚠ Individual quota
