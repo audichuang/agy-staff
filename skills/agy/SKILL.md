@@ -43,8 +43,8 @@ Coordinating several assignments or a long task: read `references/lead.md`.
 
 Neon is for deep reasoning (research, review, implement); Hydrogen, faster and half the price, for
 everyday work. Carbon is Google's strongest for long-horizon projects but costs about a third more
-per task than Neon, so it is opt-in. All three draw on the same Gemini 5h + weekly windows of the
-one logged-in account. `agy models` (read-only) lists the ids on offer.
+per task than Neon, so it is opt-in. All three draw on the same Gemini 5h + weekly windows of
+whichever account runs the task (headless: the runner's pick). `agy models` (read-only) lists the ids on offer.
 
 Keep the type's default unless one of these applies (first match wins):
 1. The user names a model or tier: use it.
@@ -57,8 +57,9 @@ Keep the type's default unless one of these applies (first match wins):
 4. Routine (a typo, a summary, a one-fact lookup), in any type: `gemini-4-hydrogen` / `low`. A
    survey is not routine.
 
-There is no quota query: when the user says Gemini quota is low, lower `--effort` first and drop
-to Hydrogen only where a miss is cheap.
+Do not query quota yourself: the headless runner already moves accounts and falls back by itself.
+When the user says Gemini quota is low, lower `--effort` first and drop to Hydrogen only where a
+miss is cheap.
 
 Never pass a Claude or GPT id even though `agy models` lists them: that spends Antigravity quota on
 Claude - start a Claude subagent instead.
@@ -98,9 +99,12 @@ cd <workspace> && "$AGY_BIN" -p "$(cat <brief>)" --dangerously-skip-permissions 
 - Keep `--dangerously-skip-permissions`: without it headless agy auto-denies every write and shell
   tool, and the run still reports `"status":"SUCCESS"` with `denied_actions` and nothing done.
 - The JSON holds `response`, `status` and `conversation_id`; the runner adds one
-  `agy-pick: using account …` line on stderr. Then read the result file the brief named.
-- Follow-up in the same conversation: the same command with `--conversation <conversation_id>`
-  instead of a new brief; the runner sends it back to the account that holds it.
+  `agy-pick: using account …; model …` line on stderr. That model can be a Claude fallback the
+  runner swapped in when every account is out of Gemini: say so in your report. Then read the
+  result file the brief named.
+- Follow-up in the same conversation: `"$AGY_BIN" --conversation <conversation_id> -p "<msg>"
+  --dangerously-skip-permissions --output-format json`; the runner sends it back to the account
+  that holds it.
 - Parallel editing runs each need their own worktree, as in Orca.
 
 ## Launch in Orca
