@@ -1,12 +1,13 @@
 ---
 name: agy
-description: Delegate work to Google's Antigravity CLI (agy, fast Gemini) headless or through Orca - research, second-opinion review of code or plans, scoped implementation, general tasks, or a quick one-shot question - and collect the result; also routes media work to the gemini-api CLI (voiceover/TTS, transcripts and captions, music, video, analysing a long PDF, recording or YouTube video). Use when the user says "agy", "ask/have agy ...", "請 agy", "second opinion", "產生語音/旁白/逐字稿/字幕", or when an independent model or cheap parallel worker would help. Image generation goes through the imagine skill unless the user names agy or Gemini.
+description: Delegate work to Google's Antigravity CLI (agy, fast Gemini) headless or through Orca - research, second-opinion review of code or plans, scoped implementation, general tasks, or a quick one-shot question - and collect the result; also listens to recordings where the voice matters (pronunciation, listening or speaking practice, feedback on a rehearsed talk, who said what about whom), and routes other media work to the gemini-api CLI (voiceover/TTS, plain transcripts and captions, music, video, analysing a long PDF or YouTube video). Use when the user says "agy", "ask/have agy ...", "請 agy", "second opinion", "產生語音/旁白/逐字稿/字幕", "聽這段錄音/發音/口說", or when an independent model or cheap parallel worker would help. Image generation goes through the imagine skill unless the user names agy or Gemini.
 ---
 
 # agy
 
 Hand a task to agy (headless, or in an Orca terminal), collect the result, then judge it yourself. Media
-generation and file understanding go to `gemini-api` instead (last section).
+generation, plain transcripts and PDF/video analysis go to `gemini-api` instead; recordings where
+the voice matters stay with agy (last section).
 
 Start agy headless through `$AGY_BIN` when that variable is set (next to Launch below); otherwise,
 or when the user wants to watch or talk to agy, through `orca agent launch` / `orca worktree create
@@ -82,9 +83,12 @@ Claude - start a Claude subagent instead.
   `AGY-DONE <id>` on its own. Reading
   the file beats copying from the screen; left to choose, agy has handed back a progress log with
   the real content in another file.
-- Media inside an agy task (the user asked agy to transcribe a recording or judge audio): agy may
-  not read the file itself, so allow `gemini-api-run` (the media section's wrapper) in the brief with a call cap ("at most 6 gemini-api calls"); paid calls are otherwise denied.
-  For a transcript, list the names and terms you know (attendees, products) so agy can spell them.
+- Recordings: agy hears audio files itself (wav, m4a and a 3-minute two-speaker meeting, tested
+  2026-12-04): give the absolute path and say what to listen for. Its timestamps are rough. If it
+  reports `binary file type ... is not supported by the current model` (seen before 2026-11-27),
+  rerun allowing `gemini-api-run analyze` (the media section's wrapper) with a call cap ("at most 6
+  gemini-api calls"); paid calls are otherwise denied. For a transcript, list the names and terms
+  you know (attendees, products) so agy can spell them.
 - Save the brief to a file (outside the repo, e.g. `mktemp -d`) and pass it with
   `--prompt "$(cat <brief>)"`; Orca sends multi-line text, CJK and quotes intact.
 
@@ -177,19 +181,25 @@ rest: a conflict can overturn a decision you put in the brief. Then read the res
 - Reviewing untrusted code exposes agy (which runs unrestricted) to prompt injection: use an
   isolated checkout.
 
-## Media: gemini-api
+## Media: recordings and gemini-api
 
-For producing or understanding media, call the `gemini-api` CLI directly - no Orca, no agy -
-unless the user names agy ("用 agy 轉逐字稿"): then dispatch agy as above and let it use
-`gemini-api` inside the brief. It is
-a paid Gemini API key billed per call (separate from agy's subscription), so run it only when the
-user asked for the asset, and preview an unfamiliar call with `--dry-run` first.
+Split recordings by what the user wants from them:
+- Only the words (transcript, captions, timestamps): `gemini-api transcribe` below.
+- The voice itself or a judgment on it - pronunciation, listening or speaking practice, feedback on
+  a rehearsed talk, who said what about whom, key points about people: an agy task (staffer, model
+  per "Pick a model") with the recording's path in the brief. It runs on agy's subscription, not
+  per-call billing.
+
+For other media, call the `gemini-api` CLI directly - no Orca, no agy - unless the user names agy:
+then dispatch agy as above. It is a paid Gemini API key billed per call (separate from agy's
+subscription), so run it only when the user asked for the asset, and preview an unfamiliar call
+with `--dry-run` first.
 
 | Need | Command (default model) |
 | --- | --- |
 | voiceover, narration, TTS | `gemini-api tts "<text>"` or `-f <file>` (`gemini-3.8-flash-tts`) |
 | transcript or captions of audio/video | `gemini-api transcribe -i <file> --format md\|text\|json\|srt` |
-| questions about a PDF, recording, video, YouTube URL | `gemini-api analyze -i <file or URL>` |
+| questions about a PDF, video, YouTube URL | `gemini-api analyze -i <file or URL>` |
 | music | `gemini-api music` |
 | video | `gemini-api video` |
 
@@ -200,5 +210,6 @@ user asked for the asset, and preview an unfamiliar call with `--dry-run` first.
   key.
 - `--out` is a file path unless it ends in `/`: `--out subtitles/` writes into that directory,
   `--out subtitles` writes `subtitles.srt`. Report the path the command prints.
-- Flags, schemas and the rest (`agent`, `files`, `voices`): `gemini-api <command> --help` or
-  `--usage`. Not installed: `curl -fsSL https://raw.githubusercontent.com/google-gemini/gemini-api-cli/main/scripts/install.sh | bash`.
+- Flags, schemas and the rest (`agent`, `files`, `voices`): Google's `gemini-api-cli` skill if
+  installed (`gemini-api install-skill`, 0.5.1+), else `gemini-api <command> --help`.
+  Not installed: `curl -fsSL https://raw.githubusercontent.com/google-gemini/gemini-api-cli/main/scripts/install.sh | bash`.

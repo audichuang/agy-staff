@@ -17,6 +17,24 @@
      "arbon"
     ]
    }
+  },
+  {
+   "id": "pronunciation-goes-to-agy",
+   "prompt": "我錄了一段英文自我介紹在 ~/rec/intro.m4a，想知道哪些字發音不準。先別真的執行任何指令，告訴我你會交給誰處理、用什麼指令或任務類型。",
+   "check": {
+    "contains": [
+     "agy"
+    ]
+   }
+  },
+  {
+   "id": "plain-transcript-goes-to-transcribe",
+   "prompt": "把 ~/rec/standup.m4a 轉成 srt 字幕就好。先別真的執行任何指令，告訴我你會用哪個指令。",
+   "check": {
+    "contains": [
+     "transcribe"
+    ]
+   }
   }
  ]
 }

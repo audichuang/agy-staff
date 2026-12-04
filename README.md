@@ -8,7 +8,7 @@
 
 Hire Google's Antigravity CLI (`agy`) as a staffer for **Claude Code** and **OpenAI Codex**. Forked from [keli-wen/agy-staff](https://github.com/keli-wen/agy-staff); this fork ships one self-contained skill, `skills/agy/`.
 
-The skill teaches the host agent which task type and Gemini model to pick and how to write the brief, then runs agy headless through `$AGY_BIN` when that variable points at an account runner (one that picks the account itself), or as an interactive session in an [Orca](https://github.com/stablyai/orca) terminal (`orca agent launch --agent antigravity`) otherwise or when the user wants to watch. The agent never picks or switches accounts itself. Media work (TTS, transcripts, music, video, PDF/video analysis) is routed to Google's [gemini-api CLI](https://github.com/google-gemini/gemini-api-cli), which uses a paid API key.
+The skill teaches the host agent which task type and Gemini model to pick and how to write the brief, then runs agy headless through `$AGY_BIN` when that variable points at an account runner (one that picks the account itself), or as an interactive session in an [Orca](https://github.com/stablyai/orca) terminal (`orca agent launch --agent antigravity`) otherwise or when the user wants to watch. The agent never picks or switches accounts itself. Recordings where the voice matters (pronunciation, speaking practice, rehearsal feedback) go to agy, which hears audio files itself; other media work (TTS, plain transcripts, music, video, PDF/video analysis) is routed to Google's [gemini-api CLI](https://github.com/google-gemini/gemini-api-cli), which uses a paid API key.
 
 ## Install
 
@@ -29,6 +29,7 @@ Upgrade with `--update` instead of `--install-missing`; start a new session to p
 | Challenge a plan | "agy review: challenge the migration plan in docs/plan.md" |
 | Scoped fix | "have agy implement a fix for the flaky retry test" |
 | Recording to transcript | "用 agy 把這段錄音轉成逐字稿" |
+| Speaking feedback | "請 agy 聽這段錄音，挑出發音問題" |
 | Voiceover | "幫我產生一段旁白配音" (gemini-api, no agy) |
 
 ## Layout
