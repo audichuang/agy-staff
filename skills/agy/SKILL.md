@@ -1,6 +1,6 @@
 ---
 name: agy
-description: Delegate work to Google's Antigravity CLI (agy, fast Gemini) headless or through Orca - research, second-opinion review of code or plans, scoped implementation, general tasks, or a quick one-shot question - and collect the result; also listens to recordings where the voice matters (pronunciation, listening or speaking practice, feedback on a rehearsed talk, who said what about whom), and routes other media work to the gemini-api CLI (voiceover/TTS, plain transcripts and captions, music, video, analysing a long PDF or YouTube video). Use when the user says "agy", "ask/have agy ...", "請 agy", "second opinion", "產生語音/旁白/逐字稿/字幕", "聽這段錄音/發音/口說", or when an independent model or cheap parallel worker would help. Image generation goes through the imagine skill unless the user names agy or Gemini.
+description: Delegate work to Google's Antigravity CLI (agy, fast Gemini) headless or through Orca - research, second-opinion review of code or plans, scoped implementation, general tasks, or a quick one-shot question - and collect the result; also listens to recordings where the voice matters (pronunciation, listening or speaking practice, feedback on a rehearsed talk, who said what about whom, or an audio file dropped with no instruction), and routes other media work to the gemini-api CLI (voiceover/TTS, plain transcripts and captions, music, video, analysing a long PDF or YouTube video). Use when the user says "agy", "ask/have agy ...", "請 agy", "second opinion", "產生語音/旁白/逐字稿/字幕", "聽/看這段錄音、錄音檔、會議錄音、發音、口說、試講、演練", or when an independent model or cheap parallel worker would help. Image generation goes through the imagine skill unless the user names agy or Gemini.
 ---
 
 # agy
@@ -39,7 +39,8 @@ instead, which the host's shell expands into the full prompt.
 | implement | a scoped change agy makes in a worktree | `templates/implement.md` | `gemini-4-neon` / `high` |
 | ask | one quick question, no tools; also the login/quota probe ("reply with OK") | `templates/ask.md` | `gemini-4-hydrogen` / `low` |
 
-Coordinating several assignments or a long task: read `references/lead.md`.
+Coordinating several assignments, a long task, or stopping assignments that are running: read
+`references/lead.md`.
 
 ## Pick a model
 
@@ -79,8 +80,9 @@ Claude - start a Claude subagent instead.
   starts agy with `--dangerously-skip-permissions`, so the template's guardrails (no commit, push,
   side-effectful or paid calls unless authorized) are the only brakes - keep them.
 - Name the deliverable's absolute path in the brief (ask has no tools: its reply stays on screen, but still ends with the marker) (`<dir>/transcript.md`, `<dir>/review.md`) and
-  end with: write the full result there, starting with its `Status:` line, then print the line
-  `AGY-DONE <id>` on its own. Reading
+  end with one sentence: write the full result there, starting with its `Status:` line, then
+  print the line `AGY-DONE <id>` on its own. Keep the marker inside that sentence: a brief line
+  that is only the marker is echoed back and satisfies your own watcher at once. Reading
   the file beats copying from the screen; left to choose, agy has handed back a progress log with
   the real content in another file.
 - Recordings: agy hears audio files itself (wav, m4a and a 3-minute two-speaker meeting, tested
@@ -109,8 +111,24 @@ cd <workspace> && "$AGY_BIN" -p "$(cat <brief>)" --dangerously-skip-permissions 
   result file the brief named.
 - Follow-up in the same conversation: `"$AGY_BIN" --conversation <conversation_id> -p "<msg>"
   --dangerously-skip-permissions --output-format json`; the runner sends it back to the account
-  that holds it.
+  that holds it. Give it a new result path or a fresh stamp file, as in Collect.
 - Parallel editing runs each need their own worktree, as in Orca.
+- The run has to outlive the tool call that starts it. A foreground shell or script call is cut at
+  the host's wall-clock limit (about 10 minutes in some hosts) and kills agy with it, and an
+  implement task often runs longer. Start it through the host's own background mechanism (a Bash
+  call with `run_in_background`, or a shell tool that moves a command to the background after its
+  timeout) with output going to `<dir>/agy.json`; never detach it yourself with `nohup`,
+  `setsid` or `&`, which the host can neither show nor stop. If you can end your turn and be
+  woken by the completion notification, do so. If you cannot (a workflow subagent: nothing wakes
+  it once it stops calling tools), poll `<dir>/agy.json` (empty until agy exits) or the host task's status, together with
+  the result file, in short checks within the same turn: when quota runs out or agy crashes the
+  result file never appears, and only `agy.json` or the task status shows it. Do not end the turn
+  while agy runs. Keep the host's task id for stopping it.
+- A run that was cut off (no JSON, or a `status` other than `SUCCESS`): first confirm the old
+  process is gone (no `agy` process from `pgrep -x agy` has the worktree as its cwd,
+  `lsof -a -d cwd -p <pid>`), then read `git status` and `git diff` in the worktree and
+  continue in the same worktree, with a brief that says what is already done. Do not start a fresh
+  worktree from scratch.
 
 ## Launch in Orca
 
@@ -146,16 +164,39 @@ The terminal is `result.outcome.handle` in `agent launch` JSON and `result.launc
 orca terminal wait --terminal <handle> --for tui-idle --json
 ```
 
-`tui-idle` also fires during agy's thinking pauses. After it returns, `orca terminal read
---terminal <handle> --screen` and count the run as finished only when a line, trimmed, equals
-`AGY-DONE <id>` (the screen echoes the brief, so a substring match lies) and the screen no longer
-shows `Generating...` (idle agy shows `> Auto mode: ...` at the bottom); otherwise wait again. The
-first `tui-idle` often fires while agy is still signing in. In the result, read the first
-`Status: DONE | DONE_WITH_CONCERNS | BLOCKED` line and any `## Conflicts with the task` before the
-rest: a conflict can overturn a decision you put in the brief. Then read the result file.
+`tui-idle` also fires during agy's thinking pauses, and the first one often fires while agy is still
+signing in. After it returns, count the run as finished when the result file the brief named
+exists, is non-empty, starts with a `Status:` line and was written after this launch or send, and
+`orca terminal read --terminal <handle> --screen` shows idle agy: no `Generating...`, and the last
+line says `? for shortcuts` instead of `esc to cancel` (`> Auto mode: ...` is on screen in both
+states; seen on agy 1.5.25). A new commit in the worktree backs it up. Otherwise wait again.
 
-- Follow-up in the same conversation: `orca terminal send --terminal <handle> --text "<msg>" --enter`. Once the terminal
-  is closed, open a new one with a brief that says what is already done.
+"Written after" matters because a file from an earlier round (a follow-up or rerun reusing the
+path) already passes every other part of the test. Give each round its own result path
+(`review-2.md`), or `touch <dir>/.stamp` just before the launch or send and require
+`[ <result> -nt <dir>/.stamp ]`.
+
+- `AGY-DONE <id>` on the screen is a hint, not the test: the screen echoes the whole brief, so
+  the marker matches on the first read when it sits on a line of its own in the brief, and while
+  agy thinks or reads files the screen shows neither `Generating...` nor the idle line. Count it
+  only below the echoed brief, trimmed and as a whole line. ask has no result file, so for ask
+  that is the only test. A result file with its `Status:` line but no marker is a finished run:
+  say so in your report instead of waiting until the timeout.
+- `orca agent read` cannot read antigravity (`Orca can't read antigravity transcripts`). `orca
+  agent list` shows the terminal's `done` state and last reply; the full text is the result file.
+- Whether the terminal still exists is the terminal's state, not words in the screen text (the
+  echoed brief can contain `closed` or `not found`): a closed terminal still answers `orca terminal
+  read` with exit 0 and a `status: exited` header, and an unknown handle fails with
+  `terminal_handle_stale`. Quota exhaustion is the exception and is matched on screen, as in the
+  quota rule below.
+
+In the result, read the first `Status: DONE | DONE_WITH_CONCERNS | BLOCKED` line and any `## Conflicts
+with the task` before the rest: a conflict can overturn a decision you put in the brief. Then read
+the result file.
+
+- Follow-up in the same conversation: `orca terminal send --terminal <handle> --text "<msg>" --enter`,
+  with a new result path in the message or a fresh stamp file. Once the terminal is closed, open a
+  new one with a brief that says what is already done.
 - Close the terminal when you have the result (`orca terminal close --terminal <handle>`).
 - Headless: a non-zero exit, `out of Gemini and Claude quota` on stderr, or `Individual quota
   reached` in the output on a new run: rerun it once as a new run (the runner has recorded the
@@ -189,6 +230,14 @@ Split recordings by what the user wants from them:
   a rehearsed talk, who said what about whom, key points about people: an agy task (staffer, model
   per "Pick a model") with the recording's path in the brief. It runs on agy's subscription, not
   per-call billing.
+- A recording dropped with no instruction at all: do not ask what it is for and do not run
+  `transcribe` (a paid call nobody asked for). Hand it to agy as a staffer task to listen and
+  report what it hears: topics, decisions, action items, who said what. Tell the user that is what
+  you did and that a verbatim transcript is one `transcribe` away.
+- If `transcribe` returns `server_error` or `rate_limit_error`, stops partway, or comes out in the
+  wrong script (Simplified for Traditional), hand the recording to agy once. Do not retry the same
+  model again and again or cut the audio into pieces yourself. When the user wanted srt or other
+  captions, say that agy's timestamps are rough.
 
 For other media, call the `gemini-api` CLI directly - no Orca, no agy - unless the user names agy:
 then dispatch agy as above. It is a paid Gemini API key billed per call (separate from agy's
