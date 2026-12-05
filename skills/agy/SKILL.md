@@ -1,6 +1,6 @@
 ---
 name: agy
-description: Delegate work to Google's Antigravity CLI (agy, fast Gemini) headless or through Orca - research, second-opinion review of code or plans, scoped implementation, general tasks, or a quick one-shot question - and collect the result; also listens to recordings where the voice matters (pronunciation, listening or speaking practice, feedback on a rehearsed talk, who said what about whom), and routes other media work to the gemini-api CLI (voiceover/TTS, plain transcripts and captions, music, video, analysing a long PDF or YouTube video). Use when the user says "agy", "ask/have agy ...", "請 agy", "second opinion", "產生語音/旁白/逐字稿/字幕", "聽這段錄音/發音/口說", or when an independent model or cheap parallel worker would help. Image generation goes through the imagine skill unless the user names agy or Gemini.
+description: Delegate work to Google's Antigravity CLI (agy, fast Gemini) headless or through Orca - research, second-opinion review of code or plans, scoped implementation, general tasks, or a quick one-shot question - and collect the result; also listens to recordings where the voice matters (pronunciation, listening or speaking practice, feedback on a rehearsed talk, who said what about whom, or an audio file dropped with no instruction), and routes other media work to the gemini-api CLI (voiceover/TTS, plain transcripts and captions, music, video, analysing a long PDF or YouTube video). Use when the user says "agy", "ask/have agy ...", "請 agy", "second opinion", "產生語音/旁白/逐字稿/字幕", "聽/看這段錄音、錄音檔、會議錄音、發音、口說、試講、演練", or when an independent model or cheap parallel worker would help. Image generation goes through the imagine skill unless the user names agy or Gemini.
 ---
 
 # agy
@@ -216,6 +216,9 @@ Split recordings by what the user wants from them:
   a rehearsed talk, who said what about whom, key points about people: an agy task (staffer, model
   per "Pick a model") with the recording's path in the brief. It runs on agy's subscription, not
   per-call billing.
+- If `transcribe` returns `server_error` or `rate_limit_error`, stops partway, or comes out in the
+  wrong script (Simplified for Traditional), hand the recording to agy once. Do not retry the same
+  model again and again or cut the audio into pieces yourself.
 
 For other media, call the `gemini-api` CLI directly - no Orca, no agy - unless the user names agy:
 then dispatch agy as above. It is a paid Gemini API key billed per call (separate from agy's
