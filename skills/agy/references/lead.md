@@ -17,4 +17,6 @@ Dispatch each assignment as SKILL.md's "Launch" describes, one Orca terminal per
 
 Follow up in the same terminal while its conversation context helps; once it is closed, open a fresh one whose brief states what is already done. Let useful running work finish when feedback can wait; for an immediate change, interrupt (`orca terminal send --terminal <handle> --text $'\x1b'`; the screen then shows `Interrupted`), confirm on screen that agy stopped, then send the new instruction. Account for partial work in the worktree after an interruption.
 
+When a brief is voided or the task or workflow above you is cancelled, stopping the host does not stop agy: an agy a stopped subagent launched keeps working from the old brief and adds commits of its own. Close each terminal (`orca terminal close --terminal <handle>`) or end the headless pid; find one you have no handle for with `orca agent list`. Before reusing a worktree, check `git log` for commits made after the cancellation. Ask a subagent that launches agy to put the handle or pid in its report.
+
 In this workflow you compose briefs and synthesize results. The verbatim-delivery rule in SKILL.md applies to single delegations. Preserve exact quotes, figures, errors, and evidence references when integrating results.
