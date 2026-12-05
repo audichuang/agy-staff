@@ -115,10 +115,13 @@ cd <workspace> && "$AGY_BIN" -p "$(cat <brief>)" --dangerously-skip-permissions 
 - Parallel editing runs each need their own worktree, as in Orca.
 - The run has to outlive the tool call that starts it. A foreground shell or script call is cut at
   the host's wall-clock limit (about 10 minutes in some hosts) and kills agy with it, and an
-  implement task often runs longer. When you can neither run it as a background command nor end
-  your turn and wait for a notification (a workflow subagent, say), start agy detached with its
-  output going to `<dir>/agy.json`, record its pid, and poll the pid or the result file in short
-  checks within the same turn.
+  implement task often runs longer. Start it through the host's own background mechanism (a Bash
+  call with `run_in_background`, or a shell tool that moves a command to the background after its
+  timeout) with output going to `<dir>/agy.json`; never detach it yourself with `nohup`,
+  `setsid` or `&`, which the host can neither show nor stop. If you can end your turn and be
+  woken by the completion notification, do so. If you cannot (a workflow subagent: nothing wakes
+  it once it stops calling tools), keep the task id or pid and poll the result file in short checks
+  within the same turn; do not end the turn while agy runs.
 - A run that was cut off (no JSON, or a `status` other than `SUCCESS`): first confirm the old
   process is gone (`kill -0 <pid>`), then read `git status` and `git diff` in the worktree and
   continue in the same worktree, with a brief that says what is already done. Do not start a fresh
