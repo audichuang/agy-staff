@@ -227,9 +227,14 @@ Split recordings by what the user wants from them:
   a rehearsed talk, who said what about whom, key points about people: an agy task (staffer, model
   per "Pick a model") with the recording's path in the brief. It runs on agy's subscription, not
   per-call billing.
+- A recording dropped with no instruction at all: do not ask what it is for and do not run
+  `transcribe` (a paid call nobody asked for). Hand it to agy as a staffer task to listen and
+  report what it hears: topics, decisions, action items, who said what. Tell the user that is what
+  you did and that a verbatim transcript is one `transcribe` away.
 - If `transcribe` returns `server_error` or `rate_limit_error`, stops partway, or comes out in the
   wrong script (Simplified for Traditional), hand the recording to agy once. Do not retry the same
-  model again and again or cut the audio into pieces yourself.
+  model again and again or cut the audio into pieces yourself. When the user wanted srt or other
+  captions, say that agy's timestamps are rough.
 
 For other media, call the `gemini-api` CLI directly - no Orca, no agy - unless the user names agy:
 then dispatch agy as above. It is a paid Gemini API key billed per call (separate from agy's
