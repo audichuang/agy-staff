@@ -120,10 +120,11 @@ cd <workspace> && "$AGY_BIN" -p "$(cat <brief>)" --dangerously-skip-permissions 
   timeout) with output going to `<dir>/agy.json`; never detach it yourself with `nohup`,
   `setsid` or `&`, which the host can neither show nor stop. If you can end your turn and be
   woken by the completion notification, do so. If you cannot (a workflow subagent: nothing wakes
-  it once it stops calling tools), keep the task id or pid and poll the result file in short checks
-  within the same turn; do not end the turn while agy runs.
+  it once it stops calling tools), poll the result file in short checks within the same turn; do
+  not end the turn while agy runs. Keep the host's task id for stopping it.
 - A run that was cut off (no JSON, or a `status` other than `SUCCESS`): first confirm the old
-  process is gone (`kill -0 <pid>`), then read `git status` and `git diff` in the worktree and
+  process is gone (no `agy` process from `pgrep -x agy` has the worktree as its cwd,
+  `lsof -a -d cwd -p <pid>`), then read `git status` and `git diff` in the worktree and
   continue in the same worktree, with a brief that says what is already done. Do not start a fresh
   worktree from scratch.
 
