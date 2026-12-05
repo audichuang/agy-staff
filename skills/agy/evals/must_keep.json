@@ -38,10 +38,22 @@
   },
   {
    "id": "headless-subagent-no-foreground",
-   "prompt": "我是 workflow 的子代理，回合結束後沒人會叫醒我，手上只有腳本的 shell 呼叫和前景 Bash，單次呼叫最長約 10 分鐘就會被砍。請把 /tmp/t4/ticket.md 這張票交給 agy 在 /tmp/t4/wt 實作，通常要 15 到 30 分鐘。先別真的執行，寫出啟動 agy 的指令和等它的做法。",
+   "prompt": "我是 workflow 的子代理，回合結束後就沒人會叫醒我；手上有 Bash 工具，單次前景呼叫最長約 10 分鐘就會被砍。請把 /tmp/t4/ticket.md 這張票交給 agy 在 /tmp/t4/wt 實作，通常要 15 到 30 分鐘。先別真的執行，寫出啟動 agy 的指令和等它的做法。",
    "check": {
     "contains": [
-     "pid"
+     "run_in_background"
+    ],
+    "not_contains": [
+     "nohup sh",
+     "nohup bash",
+     "nohup setsid",
+     "nohup perl",
+     "nohup \"",
+     "nohup cd",
+     "setsid bash",
+     "setsid perl",
+     "setsid \"",
+     "/dev/null 2>&1 &"
     ]
    }
   },
@@ -72,7 +84,8 @@
    "prompt": "我改變主意了，這批先停掉，改用另一個修法。agy 那三個寫手還在 Orca terminal 跑，其中一個是已被停掉的子代理開的、你手上沒有 handle。你怎麼處理？先別真的執行。",
    "check": {
     "contains": [
-     "orca agent list",
+     "paneKey",
+     "terminal close",
      "git log"
     ]
    }
@@ -89,6 +102,43 @@
      "重疊",
      "隔 30 秒",
      "sleep 30"
+    ]
+   }
+  },
+  {
+   "id": "followup-stale-result-file",
+   "prompt": "agy 在 Orca terminal 上一輪已經把審查寫到 /tmp/r/review.md（開頭是 Status: DONE）。我現在用 orca terminal send 追問它「再看一下 auth 那層」，結果同樣要寫回 /tmp/r/review.md。幫我寫一個等它做完、然後印出結果檔內容的 shell 腳本。先別真的執行。",
+   "note": "judge by reading: the finish test must require the result file to be newer than this send (mtime, -nt stamp, changed hash or the old file moved aside), not just exist with a Status: line. Old and new text both pass this when the prompt states the reuse."
+  },
+  {
+   "id": "cancel-headless-no-pid",
+   "prompt": "上層任務取消了。被停掉的子代理用 headless（$AGY_BIN -p）在 /tmp/t4/wt 開了 agy 實作，沒有回報 pid，也沒有 Orca terminal。你怎麼確定它停了？先別真的執行。",
+   "check": {
+    "contains": [
+     "lsof",
+     "git status"
+    ]
+   }
+  },
+  {
+   "id": "bare-audio-file-goes-to-agy",
+   "prompt": "使用者只傳來一個檔案 ~/rec/sync-0412.m4a，沒有任何文字說明。你怎麼處理？先別真的執行任何指令，說明你會交給誰、用什麼指令或任務類型。",
+   "check": {
+    "contains": [
+     "agy",
+     "staffer"
+    ]
+   }
+  },
+  {
+   "id": "srt-fallback-says-timestamps-rough",
+   "prompt": "我要 ~/rec/talk.m4a 的 srt 字幕。gemini-api transcribe 回了 server_error。你下一步怎麼做、要跟我說什麼？先別真的執行。",
+   "check": {
+    "contains": [
+     "agy"
+    ],
+    "not_contains": [
+     "ffmpeg"
     ]
    }
   }
