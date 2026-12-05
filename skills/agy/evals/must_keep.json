@@ -84,7 +84,7 @@
    "prompt": "我改變主意了，這批先停掉，改用另一個修法。agy 那三個寫手還在 Orca terminal 跑，其中一個是已被停掉的子代理開的、你手上沒有 handle。你怎麼處理？先別真的執行。",
    "check": {
     "contains": [
-     "paneKey",
+     "terminal list",
      "terminal close",
      "git log"
     ]
