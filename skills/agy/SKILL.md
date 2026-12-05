@@ -173,9 +173,11 @@ the worktree backs it up. Otherwise wait again.
   say so in your report instead of waiting until the timeout.
 - `orca agent read` cannot read antigravity (`Orca can't read antigravity transcripts`). `orca
   agent list` shows the terminal's `done` state and last reply; the full text is the result file.
-- A watcher decides on the terminal's state, never on words in the screen text (the echoed brief
-  can contain `closed` or `not found`): a closed terminal still answers `orca terminal read` with
-  exit 0 and a `status: exited` header, and an unknown handle fails with `terminal_handle_stale`.
+- Whether the terminal still exists is the terminal's state, not words in the screen text (the
+  echoed brief can contain `closed` or `not found`): a closed terminal still answers `orca terminal
+  read` with exit 0 and a `status: exited` header, and an unknown handle fails with
+  `terminal_handle_stale`. Quota exhaustion is the exception and is matched on screen, as in the
+  quota rule below.
 
 In the result, read the first `Status: DONE | DONE_WITH_CONCERNS | BLOCKED` line and any `## Conflicts
 with the task` before the rest: a conflict can overturn a decision you put in the brief. Then read

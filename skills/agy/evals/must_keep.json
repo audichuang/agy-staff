@@ -62,7 +62,8 @@
    "prompt": "幫我寫一個每分鐘跑一次的 shell 監看，盯 Orca 裡的 agy：完成、額度用完、terminal 不見了，三種情況各自結束。brief 裡有一句 \"Default-closed: do not push\"。先別真的執行。",
    "check": {
     "contains": [
-     "exited"
+     "exited",
+     "quota"
     ]
    }
   },
