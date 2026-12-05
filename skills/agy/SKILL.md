@@ -111,7 +111,7 @@ cd <workspace> && "$AGY_BIN" -p "$(cat <brief>)" --dangerously-skip-permissions 
   result file the brief named.
 - Follow-up in the same conversation: `"$AGY_BIN" --conversation <conversation_id> -p "<msg>"
   --dangerously-skip-permissions --output-format json`; the runner sends it back to the account
-  that holds it.
+  that holds it. Give it a new result path or a fresh stamp file, as in Collect.
 - Parallel editing runs each need their own worktree, as in Orca.
 - The run has to outlive the tool call that starts it. A foreground shell or script call is cut at
   the host's wall-clock limit (about 10 minutes in some hosts) and kills agy with it, and an
@@ -162,11 +162,16 @@ orca terminal wait --terminal <handle> --for tui-idle --json
 ```
 
 `tui-idle` also fires during agy's thinking pauses, and the first one often fires while agy is still
-signing in. After it returns, count the run as finished when the result file the brief named exists,
-is non-empty and starts with a `Status:` line, and `orca terminal read --terminal <handle>
---screen` shows idle agy: no `Generating...`, and the last line says `? for shortcuts` instead of
-`esc to cancel` (`> Auto mode: ...` is on screen in both states; seen on agy 1.5.25). A new commit in
-the worktree backs it up. Otherwise wait again.
+signing in. After it returns, count the run as finished when the result file the brief named
+exists, is non-empty, starts with a `Status:` line and was written after this launch or send, and
+`orca terminal read --terminal <handle> --screen` shows idle agy: no `Generating...`, and the last
+line says `? for shortcuts` instead of `esc to cancel` (`> Auto mode: ...` is on screen in both
+states; seen on agy 1.5.25). A new commit in the worktree backs it up. Otherwise wait again.
+
+"Written after" matters because a file from an earlier round (a follow-up or rerun reusing the
+path) already passes every other part of the test. Give each round its own result path
+(`review-2.md`), or `touch <dir>/.stamp` just before the launch or send and require
+`[ <result> -nt <dir>/.stamp ]`.
 
 - `AGY-DONE <id>` on the screen is a hint, not the test: the screen echoes the whole brief, so
   the marker matches on the first read when it sits on a line of its own in the brief, and while
@@ -186,8 +191,9 @@ In the result, read the first `Status: DONE | DONE_WITH_CONCERNS | BLOCKED` line
 with the task` before the rest: a conflict can overturn a decision you put in the brief. Then read
 the result file.
 
-- Follow-up in the same conversation: `orca terminal send --terminal <handle> --text "<msg>" --enter`. Once the terminal
-  is closed, open a new one with a brief that says what is already done.
+- Follow-up in the same conversation: `orca terminal send --terminal <handle> --text "<msg>" --enter`,
+  with a new result path in the message or a fresh stamp file. Once the terminal is closed, open a
+  new one with a brief that says what is already done.
 - Close the terminal when you have the result (`orca terminal close --terminal <handle>`).
 - Headless: a non-zero exit, `out of Gemini and Claude quota` on stderr, or `Individual quota
   reached` in the output on a new run: rerun it once as a new run (the runner has recorded the
