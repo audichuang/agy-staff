@@ -39,7 +39,8 @@ instead, which the host's shell expands into the full prompt.
 | implement | a scoped change agy makes in a worktree | `templates/implement.md` | `gemini-4-neon` / `high` |
 | ask | one quick question, no tools; also the login/quota probe ("reply with OK") | `templates/ask.md` | `gemini-4-hydrogen` / `low` |
 
-Coordinating several assignments or a long task: read `references/lead.md`.
+Coordinating several assignments, a long task, or stopping assignments that are running: read
+`references/lead.md`.
 
 ## Pick a model
 
