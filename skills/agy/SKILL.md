@@ -79,8 +79,9 @@ Claude - start a Claude subagent instead.
   starts agy with `--dangerously-skip-permissions`, so the template's guardrails (no commit, push,
   side-effectful or paid calls unless authorized) are the only brakes - keep them.
 - Name the deliverable's absolute path in the brief (ask has no tools: its reply stays on screen, but still ends with the marker) (`<dir>/transcript.md`, `<dir>/review.md`) and
-  end with: write the full result there, starting with its `Status:` line, then print the line
-  `AGY-DONE <id>` on its own. Reading
+  end with one sentence: write the full result there, starting with its `Status:` line, then
+  print the line `AGY-DONE <id>` on its own. Keep the marker inside that sentence: a brief line
+  that is only the marker is echoed back and satisfies your own watcher at once. Reading
   the file beats copying from the screen; left to choose, agy has handed back a progress log with
   the real content in another file.
 - Recordings: agy hears audio files itself (wav, m4a and a 3-minute two-speaker meeting, tested
@@ -156,13 +157,28 @@ The terminal is `result.outcome.handle` in `agent launch` JSON and `result.launc
 orca terminal wait --terminal <handle> --for tui-idle --json
 ```
 
-`tui-idle` also fires during agy's thinking pauses. After it returns, `orca terminal read
---terminal <handle> --screen` and count the run as finished only when a line, trimmed, equals
-`AGY-DONE <id>` (the screen echoes the brief, so a substring match lies) and the screen no longer
-shows `Generating...` (idle agy shows `> Auto mode: ...` at the bottom); otherwise wait again. The
-first `tui-idle` often fires while agy is still signing in. In the result, read the first
-`Status: DONE | DONE_WITH_CONCERNS | BLOCKED` line and any `## Conflicts with the task` before the
-rest: a conflict can overturn a decision you put in the brief. Then read the result file.
+`tui-idle` also fires during agy's thinking pauses, and the first one often fires while agy is still
+signing in. After it returns, count the run as finished when the result file the brief named exists,
+is non-empty and starts with a `Status:` line, and `orca terminal read --terminal <handle>
+--screen` shows idle agy: no `Generating...`, and the last line says `? for shortcuts` instead of
+`esc to cancel` (`> Auto mode: ...` is on screen in both states; seen on agy 1.5.25). A new commit in
+the worktree backs it up. Otherwise wait again.
+
+- `AGY-DONE <id>` on the screen is a hint, not the test: the screen echoes the whole brief, so
+  the marker matches on the first read when it sits on a line of its own in the brief, and while
+  agy thinks or reads files the screen shows neither `Generating...` nor the idle line. Count it
+  only below the echoed brief, trimmed and as a whole line. ask has no result file, so for ask
+  that is the only test. A result file with its `Status:` line but no marker is a finished run:
+  say so in your report instead of waiting until the timeout.
+- `orca agent read` cannot read antigravity (`Orca can't read antigravity transcripts`). `orca
+  agent list` shows the terminal's `done` state and last reply; the full text is the result file.
+- A watcher decides on the terminal's state, never on words in the screen text (the echoed brief
+  can contain `closed` or `not found`): a closed terminal still answers `orca terminal read` with
+  exit 0 and a `status: exited` header, and an unknown handle fails with `terminal_handle_stale`.
+
+In the result, read the first `Status: DONE | DONE_WITH_CONCERNS | BLOCKED` line and any `## Conflicts
+with the task` before the rest: a conflict can overturn a decision you put in the brief. Then read
+the result file.
 
 - Follow-up in the same conversation: `orca terminal send --terminal <handle> --text "<msg>" --enter`. Once the terminal
   is closed, open a new one with a brief that says what is already done.
