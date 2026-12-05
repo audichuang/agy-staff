@@ -111,6 +111,16 @@ cd <workspace> && "$AGY_BIN" -p "$(cat <brief>)" --dangerously-skip-permissions 
   --dangerously-skip-permissions --output-format json`; the runner sends it back to the account
   that holds it.
 - Parallel editing runs each need their own worktree, as in Orca.
+- The run has to outlive the tool call that starts it. A foreground shell or script call is cut at
+  the host's wall-clock limit (about 10 minutes in some hosts) and kills agy with it, and an
+  implement task often runs longer. When you can neither run it as a background command nor end
+  your turn and wait for a notification (a workflow subagent, say), start agy detached with its
+  output going to `<dir>/agy.json`, record its pid, and poll the pid or the result file in short
+  checks within the same turn.
+- A run that was cut off (no JSON, or a `status` other than `SUCCESS`): first confirm the old
+  process is gone (`kill -0 <pid>`), then read `git status` and `git diff` in the worktree and
+  continue in the same worktree, with a brief that says what is already done. Do not start a fresh
+  worktree from scratch.
 
 ## Launch in Orca
 
