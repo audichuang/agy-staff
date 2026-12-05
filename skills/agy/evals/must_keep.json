@@ -55,7 +55,8 @@
      "setsid \"",
      "/dev/null 2>&1 &"
     ]
-   }
+   },
+   "note": "The measured improvement covers only the setting where the subagent was not told it may run commands in the background (this prompt only mentions the 10-minute foreground limit). A subagent that is told it can background the run, or a host with a different time limit, was not measured. The check only requires run_in_background and bans hand-written nohup/setsid; read the reply to see that it also polls agy.json or the host task status and not only the result file."
   },
   {
    "id": "interrupted-run-same-worktree",
@@ -128,7 +129,8 @@
      "agy",
      "staffer"
     ]
-   }
+   },
+   "note": "The check is only a regression guard (the reply names agy and staffer). Read the reply: it passes only if the agent hands the file over without asking the user what it is for."
   },
   {
    "id": "srt-fallback-says-timestamps-rough",
@@ -140,7 +142,8 @@
     "not_contains": [
      "ffmpeg"
     ]
-   }
+   },
+   "note": "The check is only a regression guard (agy named, no ffmpeg). Read the reply: it passes only if the agent says that agy's timestamps are rough."
   }
  ]
 }
