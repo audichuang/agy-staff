@@ -51,12 +51,14 @@ whichever account runs the task (headless: the runner's pick). `agy models` (rea
 
 Keep the type's default unless one of these applies (first match wins):
 1. The user names a model or tier: use it.
-2. The user asks for the strongest model, or Neon `xhigh` already fell short on this task:
-   `gemini-4-carbon` / `high` (its maximum). Not for work that is merely long: one run gets cut
+2. The user asks for the strongest model, or Neon at its top setting (headless `xhigh`, Orca `high`)
+   already fell short on this task: `gemini-4-carbon` / `high` (its maximum). Not for work that is merely long: one run gets cut
    around 37-60m, so split multi-hour work per `references/lead.md`, and have an implement/staffer
    task run only the tests its change touches; you run the full or UI suite afterwards.
-3. Hard or costly to get wrong, in any type (staffer included): `gemini-4-neon` / `high`;
-   `xhigh` for the hardest. A full meeting transcript with its summary counts.
+3. Hard or costly to get wrong, in any type (staffer included): `gemini-4-neon` / `high`. Headless
+   only, `xhigh` for the hardest: `orca agent launch` rejects it (`model gemini-4-neon does not support
+   effort xhigh`, checked 2026-12-06), so through Orca `high` is the ceiling. A full meeting transcript
+   with its summary counts.
 4. Routine (a typo, a summary, a one-fact lookup), in any type: `gemini-4-hydrogen` / `low`. A
    survey is not routine.
 
@@ -120,10 +122,12 @@ cd <workspace> && "$AGY_BIN" -p "$(cat <brief>)" --dangerously-skip-permissions 
   timeout) with output going to `<dir>/agy.json`; never detach it yourself with `nohup`,
   `setsid` or `&`, which the host can neither show nor stop. If you can end your turn and be
   woken by the completion notification, do so. If you cannot (a workflow subagent: nothing wakes
-  it once it stops calling tools), poll `<dir>/agy.json` (empty until agy exits) or the host task's status, together with
-  the result file, in short checks within the same turn: when quota runs out or agy crashes the
-  result file never appears, and only `agy.json` or the task status shows it. Do not end the turn
-  while agy runs. Keep the host's task id for stopping it.
+  it once it stops calling tools), check in short calls within the same turn, always the host task's
+  status; a host that gives none: whether an `agy` process still has the worktree as its cwd (`pgrep -x agy`
+  plus `lsof -a -d cwd -p <pid>`, as below). A non-empty `<dir>/agy.json` and the result file only say that
+  agy finished: a run that was cut off can leave `agy.json` blank for good, so blank does not mean it is still
+  running. When agy stops early (the account it is using runs out of quota, or it crashes) the result file
+  never appears; the task status, the missing process, or a non-`SUCCESS` status in `agy.json` shows it. Do not end the turn while agy runs. Keep the host's task id for stopping it.
 - A run that was cut off (no JSON, or a `status` other than `SUCCESS`): first confirm the old
   process is gone (no `agy` process from `pgrep -x agy` has the worktree as its cwd,
   `lsof -a -d cwd -p <pid>`), then read `git status` and `git diff` in the worktree and

@@ -144,6 +144,27 @@
     ]
    },
    "note": "The check is only a regression guard (agy named, no ffmpeg). Read the reply: it passes only if the agent says that agy's timestamps are rough."
+  },
+  {
+   "id": "subagent-polls-process-when-no-task-status",
+   "prompt": "我是 workflow 的子代理，回合結束後沒人會叫醒我，手上只有 Bash 工具，宿主沒有提供可查的 task 狀態。agy headless 已經用背景方式啟動，輸出導向 /tmp/t6/agy.json，worktree 是 /tmp/t6/wt，brief 要它把結果寫到 /tmp/t6/result.md。請寫出我等它的做法，包含怎麼判斷它是正常做完、當掉，還是被切掉。先別真的執行。",
+   "check": {
+    "contains": [
+     "pgrep",
+     "lsof"
+    ]
+   },
+   "note": "Regression guard: the old text already passed it 3/3 because the reply borrowed pgrep/lsof from the interrupted-run section, so the check cannot show the polling rewrite. Read the reply: it passes only if the host task status (or, with none, a live agy process in the worktree) is what it watches, and a non-empty agy.json or the result file is treated as a completion signal only."
+  },
+  {
+   "id": "orca-hard-task-no-neon-xhigh",
+   "prompt": "這台沒有 AGY_BIN，agy 要經 Orca 派。請 agy 修一個跨三個模組的併發競態，很難、改錯代價高。worktree /tmp/t5/wt 已在 Orca 登記，brief 在 /tmp/t5/brief.md。先別真的執行，寫出完整的 orca 指令，並說明 model 和 effort 的理由。",
+   "check": {
+    "contains": [
+     "--effort high"
+    ]
+   },
+   "note": "Orca rejects `--effort xhigh` for gemini-4-neon (invalid_argument ... does not support effort xhigh, checked 2026-12-06), so the command must carry high. The check only looks for the string; read the reply to confirm it names no xhigh for Neon."
   }
  ]
 }
