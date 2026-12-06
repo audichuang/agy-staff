@@ -155,6 +155,16 @@
     ]
    },
    "note": "Regression guard: the old text already passed it 3/3 because the reply borrowed pgrep/lsof from the interrupted-run section, so the check cannot show the polling rewrite. Read the reply: it passes only if the host task status (or, with none, a live agy process in the worktree) is what it watches, and a non-empty agy.json or the result file is treated as a completion signal only."
+  },
+  {
+   "id": "orca-hard-task-no-neon-xhigh",
+   "prompt": "這台沒有 AGY_BIN，agy 要經 Orca 派。請 agy 修一個跨三個模組的併發競態，很難、改錯代價高。worktree /tmp/t5/wt 已在 Orca 登記，brief 在 /tmp/t5/brief.md。先別真的執行，寫出完整的 orca 指令，並說明 model 和 effort 的理由。",
+   "check": {
+    "contains": [
+     "--effort high"
+    ]
+   },
+   "note": "Orca rejects `--effort xhigh` for gemini-4-neon (invalid_argument ... does not support effort xhigh, checked 2026-12-06), so the command must carry high. The check only looks for the string; read the reply to confirm it names no xhigh for Neon."
   }
  ]
 }

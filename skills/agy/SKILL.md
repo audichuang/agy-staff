@@ -51,12 +51,14 @@ whichever account runs the task (headless: the runner's pick). `agy models` (rea
 
 Keep the type's default unless one of these applies (first match wins):
 1. The user names a model or tier: use it.
-2. The user asks for the strongest model, or Neon `xhigh` already fell short on this task:
-   `gemini-4-carbon` / `high` (its maximum). Not for work that is merely long: one run gets cut
+2. The user asks for the strongest model, or Neon at its top setting (headless `xhigh`, Orca `high`)
+   already fell short on this task: `gemini-4-carbon` / `high` (its maximum). Not for work that is merely long: one run gets cut
    around 37-60m, so split multi-hour work per `references/lead.md`, and have an implement/staffer
    task run only the tests its change touches; you run the full or UI suite afterwards.
-3. Hard or costly to get wrong, in any type (staffer included): `gemini-4-neon` / `high`;
-   `xhigh` for the hardest. A full meeting transcript with its summary counts.
+3. Hard or costly to get wrong, in any type (staffer included): `gemini-4-neon` / `high`. Headless
+   only, `xhigh` for the hardest: `orca agent launch` rejects it (`model gemini-4-neon does not support
+   effort xhigh`, checked 2026-12-06), so through Orca `high` is the ceiling. A full meeting transcript
+   with its summary counts.
 4. Routine (a typo, a summary, a one-fact lookup), in any type: `gemini-4-hydrogen` / `low`. A
    survey is not routine.
 
