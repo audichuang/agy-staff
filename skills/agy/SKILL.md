@@ -125,9 +125,9 @@ cd <workspace> && "$AGY_BIN" -p "$(cat <brief>)" --dangerously-skip-permissions 
   it once it stops calling tools), check in short calls within the same turn, always the host task's
   status; a host that gives none: whether an `agy` process still has the worktree as its cwd (`pgrep -x agy`
   plus `lsof -a -d cwd -p <pid>`, as below). A non-empty `<dir>/agy.json` and the result file only say that
-  agy finished: a run that was cut off leaves `agy.json` blank for good, so blank does not mean it is still
+  agy finished: a run that was cut off can leave `agy.json` blank for good, so blank does not mean it is still
   running. When agy stops early (the account it is using runs out of quota, or it crashes) the result file
-  never appears, and only the task status or the missing process shows it. Do not end the turn while agy runs. Keep the host's task id for stopping it.
+  never appears; the task status, the missing process, or a non-`SUCCESS` status in `agy.json` shows it. Do not end the turn while agy runs. Keep the host's task id for stopping it.
 - A run that was cut off (no JSON, or a `status` other than `SUCCESS`): first confirm the old
   process is gone (no `agy` process from `pgrep -x agy` has the worktree as its cwd,
   `lsof -a -d cwd -p <pid>`), then read `git status` and `git diff` in the worktree and
