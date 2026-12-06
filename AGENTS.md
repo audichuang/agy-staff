@@ -11,7 +11,8 @@ machine and overwrites it on update, so edit only here and keep anything that is
 - `gemini-api-run` in SKILL.md comes from the private agent-config repo (`machine/bin/`, deployed by
   its `sync.sh`); rename or change its arguments in both repos together.
 - After changing an Orca launch or collect command, run one Hydrogen/low task on a Mac following
-  SKILL.md literally. Dry-run evals passed while `--screen`, `--wait-submit`, `selector_not_found`
+  SKILL.md literally, in a worktree of this repo (a delegated tester once opened it in another
+  project's main checkout). Dry-run evals passed while `--screen`, `--wait-submit`, `selector_not_found`
   and a missing `Status:` line in the result file were all wrong.
 - No code ships since 0.8.0: the skill is text. Headless runs go through the user's private runner
   named by `AGY_BIN` (agy-accounts, 2026-12-03), which alone picks accounts; the skill never selects
