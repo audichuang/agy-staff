@@ -202,9 +202,10 @@ the result file.
   with a new result path in the message or a fresh stamp file. Once the terminal is closed, open a
   new one with a brief that says what is already done.
 - Close the terminal when you have the result (`orca terminal close --terminal <handle>`).
-- Headless: a non-zero exit, `out of Gemini and Claude quota` on stderr, or `Individual quota
-  reached` in the output on a new run: rerun it once as a new run (the runner has recorded the
-  quota hit and moves to another account); if that fails too, hand off as below.
+- Headless: a non-zero exit, `out of Gemini and Claude quota` on stderr, `Individual quota
+  reached` in the output, or `Eligibility check failed` / `Verify your account` (Google wants that
+  account verified; it fails before any request) on a new run: rerun it once as a new run (the
+  runner has recorded the hit and skips that account); if that fails too, hand off as below.
 - 429, quota, usage limit or a login prompt on screen means this writer failed: hand the task to a
   Claude subagent of matching strength and say so in your report. Do not switch accounts, retry
   on another account, or wait for the quota to reset. Quota exhaustion shows as `⚠ Individual quota
