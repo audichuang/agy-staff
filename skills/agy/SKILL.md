@@ -33,20 +33,24 @@ instead, which the host's shell expands into the full prompt.
 
 | Type | Use for | Brief template | Default `--model` / `--effort` |
 | --- | --- | --- | --- |
-| staffer | anything else | `templates/staffer.md` | `gemini-4-hydrogen` / `medium` |
+| staffer | anything else | `templates/staffer.md` | `gemini-helium` / `medium` |
 | research | survey or deep dive on a topic or codebase | `templates/research.md` | `gemini-4-neon` / `high` |
 | review | independent critique of code or a plan; compose per `references/code-review.md` or `references/general-review.md` | `templates/review.md` | `gemini-4-neon` / `high` |
 | implement | a scoped change agy makes in a worktree | `templates/implement.md` | `gemini-4-neon` / `high` |
-| ask | one quick question, no tools; also the login/quota probe ("reply with OK") | `templates/ask.md` | `gemini-4-hydrogen` / `low` |
+| ask | one quick question, no tools; also the login/quota probe ("reply with OK") | `templates/ask.md` | `gemini-helium` / `low` |
 
 Coordinating several assignments, a long task, or stopping assignments that are running: read
 `references/lead.md`.
 
 ## Pick a model
 
-Neon is for deep reasoning (research, review, implement); Hydrogen, faster and half the price, for
-everyday work. Carbon is Google's strongest for long-horizon projects but costs about a third more
-per task than Neon, so it is opt-in. All three draw on the same Gemini 5h + weekly windows of
+Neon is for deep reasoning (research, review, implement); Helium, faster and half the price, for
+everyday work. Helium replaced Hydrogen on 2026-12-18 at the same price, scores higher at every effort
+and uses less quota per task, so pick `gemini-4-hydrogen` only when the user names it. Helium guesses
+more than Hydrogen did when it does not know (Artificial Analysis hallucination rate: 18% at xhigh
+against Hydrogen's 8%, 30% at low): where a wrong fact matters, give it the source to read or send it
+as a type that can search (an ask cannot), not as a question answered from memory. Carbon is Google's strongest for long-horizon projects but
+costs about a third more per task than Neon, so it is opt-in. All of them draw on the same Gemini 5h + weekly windows of
 whichever account runs the task (headless: the runner's pick). `agy models` (read-only) lists the ids on offer.
 
 Keep the type's default unless one of these applies (first match wins):
@@ -59,11 +63,11 @@ Keep the type's default unless one of these applies (first match wins):
    only, `xhigh` for the hardest: `orca agent launch` rejects it (`model gemini-4-neon does not support
    effort xhigh`, checked 2026-12-06), so through Orca `high` is the ceiling. A full meeting transcript
    with its summary counts.
-4. Routine (a typo, a summary, a one-fact lookup), in any type: `gemini-4-hydrogen` / `low`. A
+4. Routine (a typo, a summary, a one-fact lookup), in any type: `gemini-helium` / `low`. A
    survey is not routine.
 
 Do not query quota yourself: the headless runner already moves accounts and falls back by itself.
-When the user says Gemini quota is low, lower `--effort` first and drop to Hydrogen only where a
+When the user says Gemini quota is low, lower `--effort` first and drop to Helium only where a
 miss is cheap.
 
 Never pass a Claude or GPT id even though `agy models` lists them: that spends Antigravity quota on
