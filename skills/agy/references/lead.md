@@ -1,8 +1,8 @@
 # Leading a task with agy
 
 Read this when the user asks you to coordinate a larger task with agy, or when you split one task into
-several agy assignments. SKILL.md's rules for briefs, models and
-collecting results apply to every assignment; this file adds what changes when there are several.
+several agy assignments. SKILL.md's rules for briefs, models and collecting results apply to every
+assignment; this file adds what changes when there are several.
 
 ## Working with agy
 
@@ -32,16 +32,16 @@ collecting results apply to every assignment; this file adds what changes when t
 5. **Require an assessable result.** Specify the artifacts and evidence needed for acceptance, adapted to the
    task: research findings with sources and uncertainties; implementation changes with verification results,
    consequential choices, and remaining issues; review findings with locations, triggering conditions,
-   evidence, and impact, plus coverage limits even when no issues are found.6. **Assess, then decide the next step.** Read every result against the completion criteria, and check for
+   evidence, and impact, plus coverage limits even when no issues are found.
+6. **Assess, then decide the next step.** Read every result against the completion criteria, and check for
    conflicting assumptions or interfaces across workers. Inspect relevant diffs and verification for edits;
    make targeted checks of consequential claims without repeating the whole investigation. Check interface
    and public API choices, choices that depart from the brief, and figures the worker reports as verified.
-   Fix a small defect you already understand
-   directly; turn substantive gaps into focused follow-ups, continuing in the same conversation when its
-   context helps and supplying new user decisions. Use a fresh conversation for an independent opinion or
-   different context. Take over when another handoff is unlikely to help. Integrate the results, disclose
-   material omissions, and complete the requested delivery when the task is satisfied. Add review rounds
-   only when they resolve meaningful uncertainty.
+   Fix a small defect you already understand directly; turn substantive gaps into focused follow-ups,
+   continuing in the same conversation when its context helps and supplying new user decisions. Use a
+   fresh conversation for an independent opinion or different context. Take over when another handoff is
+   unlikely to help. Integrate the results, disclose material omissions, and complete the requested
+   delivery when the task is satisfied. Add review rounds only when they resolve meaningful uncertainty.
 
 ## Dispatch and follow through
 
