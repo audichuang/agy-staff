@@ -22,6 +22,9 @@ machine and overwrites it on update, so edit only here and keep anything that is
   typo, multi-hour migration, "strongest model", several tasks on the strongest model, low quota). Nothing automated catches a wrong pick:
   in 0.7.10 that check found a multi-hour task sent to one Carbon run and low quota dropping a
   security review to Hydrogen (Helium since 0.9.4).
+- When a rule moves from SKILL.md into `references/`, keep its core sentence in SKILL.md's routing table and
+  rerun every must-keep case: agents skip the reference. In 0.9.5 `transcribe-failure-falls-back-to-agy`
+  fell to 2/3 after the recording rules moved out, and passed 6/6 once the core rule was back.
 - Upstream `keli-wen/agy-staff` diverged at 0.7.3: we ship one self-contained skill, not its
   plugin and persona skills. Port model and agy-compatibility changes, plus worker-template and lead guidance
   that upstream's benchmark backs (its 0.8.0 templates and lead points 1/2/6 came over 2026-11-27,
