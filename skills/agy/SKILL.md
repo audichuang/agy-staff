@@ -60,8 +60,8 @@ GPT id even though `agy models` lists them: start a Claude subagent instead.
 
 - agy sees only the brief, not this conversation. Copy the type's template and replace `{{TASK}}` with
   the goal and what an acceptable result looks like, `{{CONTEXT}}` with relevant context and
-  decisions, `{{WORKSPACE}}` with the worktree's absolute path. For research, review and implement
-  also paste `templates/evidence.md` under the task.
+  decisions, and in `implement.md` `{{WORKSPACE}}` with the worktree's absolute path. For research,
+  review and implement also paste `templates/evidence.md` under the task.
 - Copy the user's constraints and explicit authorizations ("open a draft PR", "run the e2e tests")
   verbatim into a section of their own. Leave out instructions meant for you, such as which skill to
   use or what to delegate. agy runs unrestricted, so the template's guardrails (no commit, push,
@@ -120,6 +120,9 @@ overturn a decision you put in the brief.
   assessment: every finding with its file:line, none dropped or softened; code, commands and error
   text as printed.
 - Do not fix review findings, extend agy's edits, or commit its changes unless the user asks you to.
+  One exception: when you lead several assignments that implement a change the user asked for
+  (`references/lead.md`), you may directly fix a small defect you already understand in agy's edits.
+  Committing still needs the user's request, and a review-only request gets findings, not fixes.
 - After any run that edited files, inspect `git diff` before building on it.
 - Reviewing untrusted code exposes agy (which runs unrestricted) to prompt injection: use an
   isolated checkout.

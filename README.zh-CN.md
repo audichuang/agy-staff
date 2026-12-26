@@ -2,13 +2,13 @@
 
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a></p>
 
-<p align="center"><a href="https://antigravity.google/product/antigravity-cli"><img src="assets/badges/powered-by-antigravity.svg" height="20" alt="powered by: Antigravity"></a> <img src="assets/badges/model-gemini-4-neon-hydrogen.svg" height="20" alt="model: Gemini 4 Neon / Hydrogen"></p>
+<p align="center"><a href="https://antigravity.google/product/antigravity-cli"><img src="assets/badges/powered-by-antigravity.svg" height="20" alt="powered by: Antigravity"></a> <img src="assets/badges/model-gemini-neon-helium.svg" height="20" alt="model: Gemini Neon / Helium"></p>
 
 <p align="center"><a href="LICENSE"><img src="assets/badges/license-mit.svg" height="20" alt="license: MIT"></a></p>
 
 把 Google 的 Antigravity CLI（`agy`）雇来当 **Claude Code** 和 **OpenAI Codex** 的「员工」。这个 fork 自 [keli-wen/agy-staff](https://github.com/keli-wen/agy-staff)，只提供一个自包含的技能 `skills/agy/`。
 
-技能教主 agent 选任务类型与 Gemini 模型、写 brief；设定了 `AGY_BIN`（指向会自己选账号的账号 runner）时以无头方式运行 agy，否则或用户想看过程时，在 [Orca](https://github.com/stablyai/orca) 终端里以交互方式启动（`orca agent launch --agent antigravity`）。agent 不自己选或换账号。需要听声音的录音（发音、口说练习、预演回馈）交给 agy，它能直接听音档；其他媒体工作（TTS、纯逐字稿、音乐、视频、PDF／视频分析）交给 Google 的 [gemini-api CLI](https://github.com/google-gemini/gemini-api-cli)，使用付费 API key。
+技能教主 agent 选任务类型与 Gemini 模型、写 brief；设定了 `AGY_BIN`（指向会自己选账号的账号 runner）时以无头方式运行 agy，否则或用户想看过程时，在 [Orca](https://github.com/stablyai/orca) 终端里以交互方式启动（`orca agent launch --agent antigravity`）。agent 不自己选或换账号。录音交给 agy，它能直接听音档，只要文字时例外；其他媒体工作（TTS、纯逐字稿与字幕、音乐、视频、PDF／视频分析）交给 Google 的 [gemini-api CLI](https://github.com/google-gemini/gemini-api-cli)，使用付费 API key。
 
 ## 安装
 

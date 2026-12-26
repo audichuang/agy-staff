@@ -1,6 +1,8 @@
 # Composing a code-review task
 
-Read this when the review subject is code: a PR, a branch or ref, the working tree, a patch file, or specific files. The review template carries only the reviewer stance and guardrails; the code-review contract below travels in `{{TASK}}`. Compose the task as the user's request, verbatim, followed by this contract — adjusted only where the request explicitly overrides it.
+Read this when the review subject is code: a PR, a branch or ref, the working tree, a patch file, or
+specific files. `{{TASK}}` is the user's request, verbatim, followed by the contract below — adjusted only
+where the request explicitly overrides it.
 
 The standards and spec-alignment axes are adapted from `code-review` in [mattpocock/skills](https://github.com/mattpocock/skills) (MIT).
 
@@ -8,15 +10,14 @@ The standards and spec-alignment axes are adapted from `code-review` in [mattpoc
 
 ### Gathering the evidence
 
-No diff is inlined. Identify the review subject from the request, then fetch the evidence yourself with the tools you have:
+No diff is inlined. Identify the review subject from the request, then fetch the evidence yourself:
 
-- A pull request → `gh pr view <num>` for title, description, and discussion, then `gh pr diff <num>` for the change.
-- A git ref or branch → `git diff <ref>` for the change and `git log --oneline <ref>..HEAD` for the commit trail.
+- A pull request → `gh pr view <num>` for title, description, and discussion, then `gh pr diff <num>`.
+- A git ref or branch → `git diff <ref>` for the change and `git log --oneline <ref>..HEAD` for the commits.
 - The current working tree → `git status` plus `git diff` and `git diff --staged`.
-- A patch or diff file → read the file at the given path.
-- Specific files or a directory → read them directly.
+- A patch file, specific files or a directory → read them directly.
 
-Read surrounding source files wherever the diff alone is ambiguous — the review is about the code the change lands in, not just the changed lines.
+Read surrounding source files wherever the diff alone is ambiguous.
 
 ### Review axes
 
@@ -31,7 +32,7 @@ Cover each axis; drop one only when the diff plainly has none of that surface, a
 
 - **Rank by severity**: `critical` (data loss, security, corruption), `high` (incorrect behavior on realistic input), `medium` (bug in edge case, resource leak), `low` (robustness, maintainability), `nit` (style). Report in that order.
 - **Every finding needs `file:line`** (or `file:hunk` if line numbers are unavailable) plus a one-line title and a concrete explanation of the failure mode — what input or sequence triggers it.
-- **Check what the change touches, not just what it shows**: callers of changed functions, invariants the change might break, error paths, and concurrency.
+- **Check what the change touches, not just what it shows**: callers of changed functions and invariants the change might break.
 
 ### Output format
 
@@ -39,4 +40,4 @@ Cover each axis; drop one only when the diff plainly has none of that surface, a
 - `## Findings` — severity-ranked list as specified above. If none: say so explicitly and state what was checked.
 - `## What I could not verify` — mandatory. Evidence that could not be fetched, tests that could not run, callers not seen, assumptions made.
 
-When the user wants machine-readable findings, ask in the brief for the same fields as JSON (verdict / summary / findings with severity, file, line, title, detail / could_not_verify) in the deliverable file.
+When the user wants machine-readable findings, ask in the brief for the same fields as JSON (verdict / summary / findings with severity, file, line, title, detail / could_not_verify) in a separate `.json` file next to the review, which keeps its `Status:` line.

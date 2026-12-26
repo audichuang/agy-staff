@@ -27,9 +27,9 @@ orca agent launch --agent antigravity --worktree path:<abs path> --surface termi
 Then `orca terminal read --terminal <handle> --screen`: if the brief is still sitting in agy's input box,
 submit it with `orca terminal send --terminal <handle> --enter` (`--wait-submit` is refused
 without `--text`). Read-only types (research, review, ask) need no new worktree: launch them in
-any checkout Orca already knows, such as the repo's main checkout. Parallel editing
-assignments each need their own worktree. If the launch reply is lost, rerun with
-`--retry-launch <operationId>` from the error, never as a fresh launch.
+any checkout Orca already knows, such as the repo's main checkout. Parallel editing assignments each
+need their own worktree. If the launch reply is lost, rerun with `--retry-launch <operationId>` from
+the error, never as a fresh launch.
 
 On Linux outside an Orca terminal (no `ORCA_*` variables), `orca` can be GNOME's screen reader: use
 `orca-ide` for every command. To launch on another machine, write the brief to a file on that host,

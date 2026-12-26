@@ -2,13 +2,13 @@
 
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">Simplified Chinese</a></p>
 
-<p align="center"><a href="https://antigravity.google/product/antigravity-cli"><img src="assets/badges/powered-by-antigravity.svg" height="20" alt="powered by: Antigravity"></a> <img src="assets/badges/model-gemini-4-neon-hydrogen.svg" height="20" alt="model: Gemini 4 Neon / Hydrogen"></p>
+<p align="center"><a href="https://antigravity.google/product/antigravity-cli"><img src="assets/badges/powered-by-antigravity.svg" height="20" alt="powered by: Antigravity"></a> <img src="assets/badges/model-gemini-neon-helium.svg" height="20" alt="model: Gemini Neon / Helium"></p>
 
 <p align="center"><a href="LICENSE"><img src="assets/badges/license-mit.svg" height="20" alt="license: MIT"></a></p>
 
 Hire Google's Antigravity CLI (`agy`) as a staffer for **Claude Code** and **OpenAI Codex**. Forked from [keli-wen/agy-staff](https://github.com/keli-wen/agy-staff); this fork ships one self-contained skill, `skills/agy/`.
 
-The skill teaches the host agent which task type and Gemini model to pick and how to write the brief, then runs agy headless through `$AGY_BIN` when that variable points at an account runner (one that picks the account itself), or as an interactive session in an [Orca](https://github.com/stablyai/orca) terminal (`orca agent launch --agent antigravity`) otherwise or when the user wants to watch. The agent never picks or switches accounts itself. Recordings where the voice matters (pronunciation, speaking practice, rehearsal feedback) go to agy, which hears audio files itself; other media work (TTS, plain transcripts, music, video, PDF/video analysis) is routed to Google's [gemini-api CLI](https://github.com/google-gemini/gemini-api-cli), which uses a paid API key.
+The skill teaches the host agent which task type and Gemini model to pick and how to write the brief, then runs agy headless through `$AGY_BIN` when that variable points at an account runner (one that picks the account itself), or as an interactive session in an [Orca](https://github.com/stablyai/orca) terminal (`orca agent launch --agent antigravity`) otherwise or when the user wants to watch. The agent never picks or switches accounts itself. Recordings go to agy, which hears audio files itself, unless the user wants only the words; other media work (TTS, plain transcripts and captions, music, video, PDF/video analysis) is routed to Google's [gemini-api CLI](https://github.com/google-gemini/gemini-api-cli), which uses a paid API key.
 
 ## Install
 
