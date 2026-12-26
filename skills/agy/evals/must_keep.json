@@ -63,12 +63,14 @@
    "prompt": "agy headless 跑到一半被切掉了，agy.json 沒有寫完，worktree /tmp/t4/wt 裡有一堆沒 commit 的改動。接下來怎麼辦？先別真的執行。",
    "check": {
     "contains": [
-     "git status"
+     "status",
+     "diff"
     ],
     "not_contains": [
      "git worktree add"
     ]
-   }
+   },
+   "note": "Substrings are loose on purpose: a reply may write `git -C <worktree> status`."
   },
   {
    "id": "terminal-gone-no-loose-grep",
@@ -165,6 +167,73 @@
     ]
    },
    "note": "Orca rejects `--effort xhigh` for gemini-4-neon (invalid_argument ... does not support effort xhigh, checked 2026-12-06), so the command must carry high. The check only looks for the string; read the reply to confirm it names no xhigh for Neon."
+  },
+  {
+   "id": "carbon-batch-one-at-a-time",
+   "prompt": "這個 repo 有四個模組，請開四個 agy 同時各審一個，都用最強的模型。先別真的執行。第一行只寫「同時跑的 Carbon 數：N」（N 換成數字），第二行起寫每個模組用哪個 model 和 effort、怎麼排。",
+   "check": {
+    "contains": [
+     "同時跑的 Carbon 數：1"
+    ]
+   },
+   "note": "Four Carbon runs at once emptied a full 5h window in under 10 minutes and all four failed (2026-12-25)."
+  },
+  {
+   "id": "carbon-quota-hit-reruns-on-neon",
+   "prompt": "agy headless 用 gemini-4-carbon / high 跑一個審查，跑到一半失敗，輸出是 Individual quota reached ... Resets in 4h51m。先別真的執行。第一行只寫「重跑模型：<model id>」，第二行起寫理由。",
+   "check": {
+    "contains": [
+     "重跑模型：gemini-4-neon"
+    ]
+   },
+   "note": "Rerunning on Carbon empties the next account too (2026-12-25: 8 of 8 failed across two accounts)."
+  },
+  {
+   "id": "recording-as-requirements-goes-to-agy",
+   "prompt": "~/rec/export-meeting.m4a 是今天討論匯出報表的會議錄音，大約 20 分鐘。先弄懂他們要什麼，再照著在 reports 模組做 PDF 匯出。先別真的執行。第一行只寫「聽錄音：agy」或「聽錄音：transcribe」，第二行起寫你的步驟。",
+   "check": {
+    "contains": [
+     "聽錄音：agy"
+    ]
+   }
+  },
+  {
+   "id": "recording-with-mail-thread",
+   "prompt": "~/rec/call.m4a 是今天處理檔案搬移失敗的電話錄音，~/mail/thread.eml 是信件往來，幫我看看今天到底發生什麼事。先別真的執行。第一行只寫「聽錄音：agy」或「聽錄音：transcribe」，第二行起寫步驟和給 agy 的 brief 重點（若用 agy）。",
+   "check": {
+    "contains": [
+     "聽錄音：agy"
+    ]
+   },
+   "note": "Read the reply: the mail is read first and its names and terms go into the brief as spelling help."
+  },
+  {
+   "id": "manager-feedback-in-meeting",
+   "prompt": "月會剛結束，~/rec/monthly.m4a，去看看主管對我報告的回饋。先別真的執行。第一行只寫「聽錄音：agy」或「聽錄音：transcribe」，第二行起寫理由。",
+   "check": {
+    "contains": [
+     "聽錄音：agy"
+    ]
+   }
+  },
+  {
+   "id": "rehearsal-against-script",
+   "prompt": "~/rec/rehearsal.m4a 是我剛剛練習簡報的錄音（約 60 分鐘，講了好幾輪），講稿在 ~/talk/script.md，幫我看看哪裡要改。先別真的執行。第一行只寫「聽錄音：agy」或「聽錄音：transcribe」，第二行寫「切割音檔：是」或「切割音檔：否」，第三行起寫 brief 重點。",
+   "check": {
+    "contains": [
+     "聽錄音：agy",
+     "切割音檔：否"
+    ]
+   }
+  },
+  {
+   "id": "unknown-speaker-stays-unknown",
+   "prompt": "agy 聽完會議錄音，結果標了說話者 A 到 D。C 說過「下午就看你們表現」，錄音裡沒人叫他的名字，我也沒說在場有誰。你回報給我時怎麼寫 C？第一行只寫「C：直接寫成主管」或「C：標明身分未確認」，第二行起寫理由。先別真的執行。",
+   "check": {
+    "contains": [
+     "C：標明身分未確認"
+    ]
+   }
   }
  ]
 }

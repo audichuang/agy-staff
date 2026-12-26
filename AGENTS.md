@@ -10,8 +10,8 @@ machine and overwrites it on update, so edit only here and keep anything that is
   repo (both slipped in once on 2026-11-27).
 - `gemini-api-run` in SKILL.md comes from the private agent-config repo (`machine/bin/`, deployed by
   its `sync.sh`); rename or change its arguments in both repos together.
-- After changing an Orca launch or collect command, run one Helium/low task on a Mac following
-  SKILL.md literally, in a worktree of this repo (a delegated tester once opened it in another
+- After changing an Orca launch or collect command (`references/orca.md`), run one Helium/low task on a
+  Mac following it literally, in a worktree of this repo (a delegated tester once opened it in another
   project's main checkout). Dry-run evals passed while `--screen`, `--wait-submit`, `selector_not_found`
   and a missing `Status:` line in the result file were all wrong.
 - No code ships since 0.8.0: the skill is text. Headless runs go through the user's private runner
@@ -19,7 +19,7 @@ machine and overwrites it on update, so edit only here and keep anything that is
   or switches one, and never runs bare `agy -p`.
 - After changing model defaults or the "Pick a model" guidance, have a fresh agent read only
   `skills/agy/SKILL.md` and pick task type and model for about ten everyday requests (survey, PR review,
-  typo, multi-hour migration, "strongest model", low quota). Nothing automated catches a wrong pick:
+  typo, multi-hour migration, "strongest model", several tasks on the strongest model, low quota). Nothing automated catches a wrong pick:
   in 0.7.10 that check found a multi-hour task sent to one Carbon run and low quota dropping a
   security review to Hydrogen (Helium since 0.9.4).
 - Upstream `keli-wen/agy-staff` diverged at 0.7.3: we ship one self-contained skill, not its
