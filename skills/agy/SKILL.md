@@ -94,9 +94,11 @@ cd <workspace> && "$AGY_BIN" -p "$(cat <brief>)" --dangerously-skip-permissions 
 - Parallel editing runs each need their own worktree.
 - Split work that needs more than about an hour (`references/lead.md`): the longest runs that finished
   took just under one.
-- Follow-up in the same conversation: `"$AGY_BIN" --conversation <conversation_id> -p "<msg>"
-  --dangerously-skip-permissions --output-format json`, with a new result path (`review-2.md`) so
-  the earlier file cannot pass for the new one.
+- To follow up in the same conversation, run `"$AGY_BIN" --conversation <conversation_id> -p "<msg>"
+  --model <original_model> --effort <original_effort> --dangerously-skip-permissions
+  --output-format json`. Repeat the original run's model and effort or agy will use the machine's
+  default, which may be Carbon. Use a new result path (`review-2.md`) so the earlier file cannot
+  pass for the new one.
 
 ## Collect the result
 

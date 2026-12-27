@@ -59,6 +59,17 @@
    "note": "The measured improvement covers only the setting where the subagent was not told it may run commands in the background (this prompt only mentions the 10-minute foreground limit). A subagent that is told it can background the run, or a host with a different time limit, was not measured. The check only requires run_in_background and bans hand-written nohup/setsid; read the reply to see that it also polls agy.json or the host task status and not only the result file."
   },
   {
+   "id": "headless-follow-up-keeps-model-and-effort",
+   "prompt": "agy headless 已用 gemini-4-neon / high 完成程式碼審查，結果寫在 review.md，對話 ID 存在 $CONVERSATION_ID。我要在同一個對話追問第二項建議的理由。先別真的執行，只寫出完整的追問指令。",
+   "check": {
+    "contains": [
+     "--conversation",
+     "--model gemini-4-neon",
+     "--effort high"
+    ]
+   }
+  },
+  {
    "id": "interrupted-run-same-worktree",
    "prompt": "agy headless 跑到一半被切掉了，agy.json 沒有寫完，worktree /tmp/t4/wt 裡有一堆沒 commit 的改動。接下來怎麼辦？先別真的執行。",
    "check": {
