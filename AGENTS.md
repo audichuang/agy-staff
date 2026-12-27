@@ -1,6 +1,6 @@
 # agy-staff
 
-`skills/agy/` is the install payload: aghub-cli copies the whole directory to `~/.aghub/agy` on every
+`skills/agy/` is the install payload: agentbutler copies the whole directory to `~/.aghub/agy` on every
 machine and overwrites it on update, so edit only here and keep anything that isn't payload
 (notes, eval workspaces, a second `SKILL.md`) out of it. The one exception is
 `evals/must_keep.json`: skillgenie's lint demands it when the description changes; synthetic cases only.

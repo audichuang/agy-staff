@@ -15,7 +15,7 @@ The skill teaches the host agent which task type and Gemini model to pick and ho
 Requirements: agy logged in once, plus either `AGY_BIN` pointing at an account runner (headless) or Orca with the Antigravity agent available (`orca agent installed` lists `antigravity`), and optionally `gemini-api` with an API key for media.
 
 ```bash
-aghub-cli -g -a claude,codex source sync audichuang/agy-staff --skill agy --install-missing --yes
+agentbutler -g -a claude,codex source sync audichuang/agy-staff --skill agy --install-missing --yes
 ```
 
 Upgrade with `--update` instead of `--install-missing`; start a new session to pick up the new text.

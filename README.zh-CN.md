@@ -15,7 +15,7 @@
 需求：agy 已登录过一次，并且设定 `AGY_BIN` 指向账号 runner（无头），或 Orca 能启动 Antigravity（`orca agent installed` 列出 `antigravity`）；要做媒体工作再装 `gemini-api` 并准备 API key。
 
 ```bash
-aghub-cli -g -a claude,codex source sync audichuang/agy-staff --skill agy --install-missing --yes
+agentbutler -g -a claude,codex source sync audichuang/agy-staff --skill agy --install-missing --yes
 ```
 
 升级把 `--install-missing` 换成 `--update`；开新 session 才会读到新版内容。
