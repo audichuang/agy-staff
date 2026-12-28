@@ -48,7 +48,7 @@ orca terminal wait --terminal <handle> --for tui-idle --json
 
 `tui-idle` also fires while agy signs in or pauses to think. The run is finished when both hold,
 otherwise wait again:
-- the result file exists, starts with a `Status:` line and was written after this launch or send. Give
+- the result file exists, starts with a final `Status:` line (not `IN_PROGRESS`) and was written after this launch or send. Give
   each round its own path (`review-2.md`), or `touch <dir>/.stamp` just before sending and require
   `[ <result> -nt <dir>/.stamp ]`: an earlier round's file passes every other test;
 - `orca terminal read --terminal <handle> --screen` shows idle agy: no `Generating...`, and the last line

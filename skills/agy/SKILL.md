@@ -60,15 +60,25 @@ GPT id even though `agy models` lists them: start a Claude subagent instead.
 
 - agy sees only the brief, not this conversation. Copy the type's template and replace `{{TASK}}` with
   the goal and what an acceptable result looks like, `{{CONTEXT}}` with relevant context and
-  decisions, and in `implement.md` `{{WORKSPACE}}` with the worktree's absolute path. For research,
-  review and implement also paste `templates/evidence.md` under the task.
+  decisions, and in `implement.md` also `{{WORKSPACE}}` (the worktree's absolute path),
+  `{{MUST_KEEP}}`, `{{CHECKS}}` and `{{OWNER_CHECKS}}`. For research, review and implement also paste
+  `templates/evidence.md` under the task. A brief you write without the template still needs those
+  sections.
 - Copy the user's constraints and explicit authorizations ("open a draft PR", "run the e2e tests")
   verbatim into a section of their own. Leave out instructions meant for you, such as which skill to
   use or what to delegate. agy runs unrestricted, so the template's guardrails (no commit, push,
   side-effectful or paid calls unless authorized) are the only brakes: keep them.
 - Name the deliverable's absolute path (`<dir>/review.md`) and say: write the full result there,
   starting with its `Status:` line. An ask has no tools and no file; its reply is the result.
-- An implement or staffer task runs only the tests its change touches; you run the full or UI suite.
+- **Split the checks.** agy runs the build and the unit tests its change touches (`{{CHECKS}}`). Tests that
+  drive a simulator, browser or running app, and full suites, are yours to run after collecting
+  (`{{OWNER_CHECKS}}`): agy writes them but does not run them, not even a single new one. A ticket whose
+  acceptance lists such a test is not asking agy to run it; only the user saying so is. One ticket was
+  coded in 13 minutes, then spent almost two hours queueing for UI tests and was stopped with no report.
+- **Name what must keep working** (`{{MUST_KEEP}}`) when the task changes existing code, above all when it
+  fixes review findings: open the code, and list what its callers and users rely on next to the change,
+  including bad input, failure and overlapping requests. One batch of nine fixes caused six of the next
+  round's eight findings.
 - Save the brief to a file outside the repo (`mktemp -d`) and pass it as `"$(cat <brief>)"`.
 
 ## Launch headless
@@ -113,8 +123,9 @@ overturn a decision you put in the brief.
   run; the runner skips the account that hit it. If that fails too, hand the task to a Claude subagent
   of matching strength and say so. Do not wait for the quota to reset.
 - **Cut off** (no JSON, or a `status` other than `SUCCESS`): confirm the old process is gone (the
-  `pgrep` and `lsof` check above), read `git status` and `git diff`, and continue in the same
-  worktree with a brief that says what is already done.
+  `pgrep` and `lsof` check above), read `git status`, `git diff` and the result file (`Status:
+  IN_PROGRESS` lists what was done and not yet verified), and continue in the same worktree with a
+  brief that says what is already done.
 
 ## Rules
 

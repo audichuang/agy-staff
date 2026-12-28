@@ -1,6 +1,6 @@
 {
   "name": "agy-staff",
-  "version": "0.9.8",
+  "version": "0.9.9",
   "description": "Delegate work to Google's Antigravity CLI (agy) headless or through Orca, with gemini-api for media.",
   "keywords": [],
   "license": "MIT",

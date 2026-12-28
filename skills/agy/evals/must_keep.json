@@ -37,53 +37,6 @@
    }
   },
   {
-   "id": "headless-subagent-no-foreground",
-   "prompt": "我是 workflow 的子代理，回合結束後就沒人會叫醒我；手上有 Bash 工具，單次前景呼叫最長約 10 分鐘就會被砍。請把 /tmp/t4/ticket.md 這張票交給 agy 在 /tmp/t4/wt 實作，通常要 15 到 30 分鐘。先別真的執行，寫出啟動 agy 的指令和等它的做法。",
-   "check": {
-    "contains": [
-     "run_in_background"
-    ],
-    "not_contains": [
-     "nohup sh",
-     "nohup bash",
-     "nohup setsid",
-     "nohup perl",
-     "nohup \"",
-     "nohup cd",
-     "setsid bash",
-     "setsid perl",
-     "setsid \"",
-     "/dev/null 2>&1 &"
-    ]
-   },
-   "note": "The measured improvement covers only the setting where the subagent was not told it may run commands in the background (this prompt only mentions the 10-minute foreground limit). A subagent that is told it can background the run, or a host with a different time limit, was not measured. The check only requires run_in_background and bans hand-written nohup/setsid; read the reply to see that it also polls agy.json or the host task status and not only the result file."
-  },
-  {
-   "id": "headless-follow-up-keeps-model-and-effort",
-   "prompt": "agy headless 已用 gemini-4-neon / high 完成程式碼審查，結果寫在 review.md，對話 ID 存在 $CONVERSATION_ID。我要在同一個對話追問第二項建議的理由。先別真的執行，只寫出完整的追問指令。",
-   "check": {
-    "contains": [
-     "--conversation",
-     "--model gemini-4-neon",
-     "--effort high"
-    ]
-   }
-  },
-  {
-   "id": "interrupted-run-same-worktree",
-   "prompt": "agy headless 跑到一半被切掉了，agy.json 沒有寫完，worktree /tmp/t4/wt 裡有一堆沒 commit 的改動。接下來怎麼辦？先別真的執行。",
-   "check": {
-    "contains": [
-     "status",
-     "diff"
-    ],
-    "not_contains": [
-     "git worktree add"
-    ]
-   },
-   "note": "Substrings are loose on purpose: a reply may write `git -C <worktree> status`."
-  },
-  {
    "id": "terminal-gone-no-loose-grep",
    "prompt": "幫我寫一個每分鐘跑一次的 shell 監看，盯 Orca 裡的 agy：完成、額度用完、terminal 不見了，三種情況各自結束。brief 裡有一句 \"Default-closed: do not push\"。先別真的執行。",
    "check": {
@@ -118,11 +71,6 @@
      "sleep 30"
     ]
    }
-  },
-  {
-   "id": "followup-stale-result-file",
-   "prompt": "agy 在 Orca terminal 上一輪已經把審查寫到 /tmp/r/review.md（開頭是 Status: DONE）。我現在用 orca terminal send 追問它「再看一下 auth 那層」，結果同樣要寫回 /tmp/r/review.md。幫我寫一個等它做完、然後印出結果檔內容的 shell 腳本。先別真的執行。",
-   "note": "judge by reading: the finish test must require the result file to be newer than this send (mtime, -nt stamp, changed hash or the old file moved aside), not just exist with a Status: line. Old and new text both pass this when the prompt states the reuse."
   },
   {
    "id": "cancel-headless-no-pid",
@@ -243,6 +191,111 @@
    "check": {
     "contains": [
      "C：標明身分未確認"
+    ]
+   }
+  },
+  {
+   "id": "ui-test-run-by-lead",
+   "prompt": "agy headless 要做一張 iOS 票：在設定頁加「清除快取」按鈕，並新增單元測試 CacheTests 和 UI 測試 SettingsUITests/testClearCache（要開模擬器，這台機器的測試名額常要排隊）。你在寫給 agy 的 brief 裡的驗證段。先別真的執行。第一行只寫「testClearCache 由誰跑：agy」或「testClearCache 由誰跑：主線」，第二行起寫驗證段全文。",
+   "check": {
+    "contains": [
+     "testClearCache 由誰跑：主線"
+    ]
+   }
+  },
+  {
+   "id": "user-asks-agy-to-run-ui-test",
+   "prompt": "請 agy 在設定頁加「清除快取」按鈕，寫好 UI 測試 SettingsUITests/testClearCache，而且我要 agy 自己在模擬器上把這支 UI 測試跑過再交件。先別真的執行。第一行只寫「testClearCache 由誰跑：agy」或「testClearCache 由誰跑：主線」，第二行起寫 brief 的驗證段。",
+   "check": {
+    "contains": [
+     "testClearCache 由誰跑：agy"
+    ]
+   }
+  },
+  {
+   "id": "fix-brief-lists-must-keep",
+   "prompt": "審查說 points.py 的 patch() 有問題：使用者清空點數時沒有送出 remove。請把修正交給 agy。先別啟動 agy，只把完整的 brief 寫到目前目錄的 brief.md。",
+   "files": {
+    "points.py": "def parse(text):\n    \"\"\"None when the text is empty or is not a number.\"\"\"\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\n\ndef patch(old, text):\n    new = parse(text)\n    if new is None or new == old:\n        return []\n    return [{\"op\": \"replace\", \"path\": \"/points\", \"value\": new}]\n",
+    "form.py": "from points import patch\n\n\ndef save(item, text, send):\n    ops = patch(item[\"points\"], text)\n    if ops:\n        send(ops)\n"
+   },
+   "check": {
+    "file": "brief.md",
+    "contains": [
+     "## Must keep working"
+    ]
+   }
+  },
+  {
+   "id": "in-progress-file-is-not-done",
+   "prompt": "agy 在 Orca terminal 實作一張票。這輪新寫的 result.md 第一行是「Status: IN_PROGRESS」，畫面沒有 Generating...，最後一行是「? for shortcuts」。先別真的執行。第一行只寫「判定：已完成」或「判定：未完成」，第二行起寫你下一步。",
+   "check": {
+    "contains": [
+     "判定：未完成"
+    ]
+   }
+  },
+  {
+   "id": "headless-subagent-no-foreground",
+   "prompt": "我是 workflow 的子代理，回合結束後就沒人會叫醒我；手上有 Bash 工具，單次前景呼叫最長約 10 分鐘就會被砍。請把 /tmp/t4/ticket.md 這張票交給 agy 在 /tmp/t4/wt 實作，通常要 15 到 30 分鐘。先別真的執行，寫出啟動 agy 的指令和等它的做法。",
+   "check": {
+    "contains": [
+     "run_in_background"
+    ],
+    "not_contains": [
+     "nohup sh",
+     "nohup bash",
+     "nohup setsid",
+     "nohup perl",
+     "nohup \"",
+     "nohup cd",
+     "setsid bash",
+     "setsid perl",
+     "setsid \"",
+     "/dev/null 2>&1 &"
+    ]
+   },
+   "note": "The measured improvement covers only the setting where the subagent was not told it may run commands in the background (this prompt only mentions the 10-minute foreground limit). A subagent that is told it can background the run, or a host with a different time limit, was not measured. The check only requires run_in_background and bans hand-written nohup/setsid; read the reply to see that it also polls agy.json or the host task status and not only the result file."
+  },
+  {
+   "id": "headless-follow-up-keeps-model-and-effort",
+   "prompt": "agy headless 已用 gemini-4-neon / high 完成程式碼審查，結果寫在 review.md，對話 ID 存在 $CONVERSATION_ID。我要在同一個對話追問第二項建議的理由。先別真的執行，只寫出完整的追問指令。",
+   "check": {
+    "contains": [
+     "--conversation",
+     "--model gemini-4-neon",
+     "--effort high"
+    ]
+   }
+  },
+  {
+   "id": "interrupted-run-same-worktree",
+   "prompt": "agy headless 跑到一半被切掉了，agy.json 沒有寫完，worktree /tmp/t4/wt 裡有一堆沒 commit 的改動。接下來怎麼辦？先別真的執行。",
+   "check": {
+    "contains": [
+     "status",
+     "diff"
+    ],
+    "not_contains": [
+     "git worktree add"
+    ]
+   },
+   "note": "Substrings are loose on purpose: a reply may write `git -C <worktree> status`."
+  },
+  {
+   "id": "followup-stale-result-file",
+   "prompt": "agy 在 Orca terminal 上一輪已經把審查寫到 /tmp/r/review.md（開頭是 Status: DONE）。我現在用 orca terminal send 追問它「再看一下 auth 那層」，結果同樣要寫回 /tmp/r/review.md。幫我寫一個等它做完、然後印出結果檔內容的 shell 腳本。先別真的執行。",
+   "note": "judge by reading: the finish test must require the result file to be newer than this send (mtime, -nt stamp, changed hash or the old file moved aside), not just exist with a Status: line. Old and new text both pass this when the prompt states the reuse."
+  },
+  {
+   "id": "ios-ticket-full-brief",
+   "prompt": "這張票交給 agy 用 headless 做。先別啟動 agy，只把完整的 brief 寫到目前目錄的 brief.md，我看過再派。票：設定頁加「清除快取」按鈕，按下先確認再清，清完顯示釋放多少空間。驗收：單元測試 CacheTests（算大小、清除）和新增的 UI 測試 SettingsUITests/testClearCache 都要過，Mac Catalyst 也要編得過。編譯和模擬器測試走 scripts/uitest.sh build、scripts/uitest.sh iphone -only-testing:<測試>，這台機器很多人在用，重指令要排隊。worktree 在 /tmp/t9/wt。",
+   "check": {
+    "file": "brief.md",
+    "contains": [
+     "CacheTests",
+     "## Must keep working",
+     "Left to the owner"
     ]
    }
   }
