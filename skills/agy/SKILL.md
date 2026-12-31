@@ -14,8 +14,8 @@ Hand a task to agy, collect the result, then judge it yourself.
 | A recording, or video, PDF/YouTube analysis, captions, TTS, music | `references/media.md`, before you plan or answer. agy listens to recordings, whole; the paid `gemini-api` is for bare transcripts, captions and generated media. When `transcribe` fails or stops partway, agy takes the recording: no retries, no cutting |
 | Several assignments, a multi-hour task, or stopping agy work that is running | also `references/lead.md` |
 
-`AGY_BIN` is the user's account runner: it alone picks the account and changes it when the Gemini 5h
-runs out. Never run bare `agy -p`, `agy-as` or `orca account select`, never choose or switch
+`AGY_BIN` is the user's account runner: it alone picks the account and changes it between
+calls. Never run bare `agy -p`, `agy-as` or `orca account select`, never choose or switch
 accounts, and do not query quota yourself.
 
 ## Pick the task type
